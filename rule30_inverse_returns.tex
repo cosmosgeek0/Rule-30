@@ -1,0 +1,1875 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+
+\usepackage{microtype}
+\usepackage{xcolor}
+
+
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,
+  urlcolor=blue!45!black,pdftitle={Inverse spatial periods and nonlocal return decisions in Rule 30},
+  pdfauthor={admin@cosmosgeek.org; b321014@iiit-bh.ac.in}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\bit}{\operatorname{bit}}
+\newcommand{\swap}{\operatorname{swap}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\NN}{\mathbb N_0}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\Ftwo}{\mathbb F_2}
+\newcommand{\OR}{\mathbin{\lor}}
+\newcommand{\XOR}{\mathbin{\oplus}}
+\newcommand{\sh}{\mathbin{\gg}}
+\newcommand{\Aconst}{65536}
+\DeclareMathOperator{\im}{im}
+\setlength{\emergencystretch}{2em}
+\title{Inverse spatial periods and nonlocal\\return decisions in Rule 30}
+\author{\texttt{admin@cosmosgeek.org}\\
+        \texttt{b321014@iiit-bh.ac.in}}
+\date{2 December 2026\\[3pt]\small Working paper}
+
+\renewcommand{\ttdefault}{\rmdefault}
+\ifdefined\XeTeXversion
+  \suppressfontnotfounderror=1
+  \font\listfont="Menlo" at 7.6pt
+  \ifx\listfont\nullfont\font\listfont="Latin Modern Mono" at 7.6pt\fi
+  \suppressfontnotfounderror=0
+  \ifx\listfont\nullfont\else
+  \makeatletter\def\verbatim@font{\listfont}\makeatother
+  \fi
+\fi
+\begin{document}
+\maketitle
+\begin{abstract}
+We reconstruct two related consequences of the spatial inverse transducer
+of elementary cellular automaton Rule 30. First, successive inverse
+doublings of spatial least periods are separated by at least four steps
+once the earlier base period is even and greater than four. A complete
+finite graph certificate proves this assertion for arbitrarily long
+periodic rows; an explicit dyadic family attains a single gap of four.
+Consequently every periodic backward chain of depth \(h\) has period at
+most \(16m2^{h/4}\), where \(m\) is its initial period. We transfer this
+bound to a uniform obstruction to long spatially periodic patches behind
+the expanding left edge. For the singleton orbit, the matching depth
+\(L(b,a)\) of two stationary negative patches satisfies
+\(b-L(b,a)>4\log_2\ln b-80\) for every \(0\le a<b\), \(b\ge2\).
+This yields an additive double-logarithmic patch-count bound and a
+conditional lower bound for the first repeated masked block under a
+hypothetical periodic center.
+Second, we give exact finite backward formulas in a certified
+alternating-wall return subsystem and construct genuine incoming returns
+of durations ten and six whose current rows agree on arbitrarily long
+prefixes. Thus the preceding return is not determined by any fixed
+observation width. All essential finite checks are specified and supplied
+in a standalone verifier. These theorems do not decide eventual
+periodicity of the center column from the single-cell seed.
+\end{abstract}
+
+\tableofcontents
+
+\section{Problem, conventions, and scope}
+
+\subsection{The exact singleton problem}
+For a binary configuration \(x:\ZZ\to\{0,1\}\), define
+\begin{equation}\label{eq:F}
+ (Fx)(j)=x(j-1)\XOR\bigl(x(j)\OR x(j+1)\bigr).
+\end{equation}
+Here \(\XOR\) is addition modulo two and \(\OR\) is Boolean disjunction.
+The singleton orbit and its center are
+\begin{equation}\label{eq:seed}
+ x_0(j)=\ind_{\{j=0\}},\qquad x_t=F^t x_0,\qquad c(t)=x_t(0).
+\end{equation}
+The eventual-periodicity question in the Rule 30 prize asks whether
+\begin{equation}\label{eq:prize}
+ \forall T\in\NN\ \forall p\ge1\ \exists t\ge T:
+       c(t+p)\ne c(t)
+\end{equation}
+holds; see Wolfram's problem statement \cite{wolfram}.
+A disproof would have to specify \(T,p\) and prove equality on the
+entire infinite tail. Nothing below supplies either conclusion.
+
+We shall sometimes allow the larger class of initial configurations
+\begin{equation}\label{eq:anchored-input}
+ x_0(j)=0\quad(j<0),\qquad x_0(0)=1,\qquad
+ x_0(j)\in\{0,1\}\quad(j>0).
+\end{equation}
+The positive ray in \eqref{eq:anchored-input} may be infinite.
+The quantitative negative-patch theorems hold uniformly on this class;
+the singleton is one member. In contrast, the backward-event theorems
+in Section~\ref{sec:backward} concern a positive ray with an
+\emph{externally imposed} wall. Their backward decoder requires a
+finite positive ray. These are different hypotheses.
+
+\subsection{Spatial periods, patches, and logarithms}
+A spatial period of a full-line row \(z\) is a positive integer \(m\)
+with \(z(j+m)=z(j)\) for every \(j\). Write \(\per(z)\) for its least
+period; a constant row has least period one. A periodic backward chain
+is a sequence \(z_0,\ldots,z_h\) of such rows satisfying
+\(Fz_{i+1}=z_i\). All periods in this phrase are \emph{spatial}, not
+temporal periods of the center or of a moving diagonal.
+
+For two ages of the same orbit satisfying \eqref{eq:anchored-input}, put
+\begin{align}
+ L(b,a)&=\max\{\ell\ge0:x_b(-r)=x_a(-r)
+                           \text{ for }1\le r\le\ell\},
+                         &&0\le a<b, \label{eq:L}\\
+ I(n)&=\left|\{(x_t(-1),\ldots,x_t(-n)):t\ge0\}\right|,
+                         &&n\ge1. \label{eq:I}
+\end{align}
+The leftmost black site at age \(t\) is \(-t\). Therefore
+\(x_b(-b)=1\), \(x_a(-b)=0\), and \(L(b,a)\le b-1\).
+The symbol \(\ln\) always denotes the natural logarithm, while
+\(\log_2\) denotes base two.
+
+\subsection{What is being retained}
+The main chain of results is the four-step inverse-period separation
+theorem, a uniform periodic-patch lemma, and its return consequences.
+The exact backward decision rule and its nonlocality counterexamples
+form a second application of the same inverse transducer. We include
+them because they identify a concrete obstruction to replacing a full
+finite-tail inverse calculation by a fixed-width local test.
+
+The earlier twice-log-log refinement in the research record is valid
+but weaker: it used the prohibition of consecutive inverse doublings.
+The four-step result strengthens its coefficient from two to four.
+The distinction between a fixed lag and an arbitrary lag is essential:
+the fixed-lag deficit is logarithmic in the later age, whereas the
+uniform deficit over all lags is double logarithmic.
+
+The manuscript is self-contained apart from the usual interpretation of
+a finite exhaustive computation. Its finite assertions are checked by
+the complete standard-library Python program reproduced in
+Appendix~\ref{app:code} and also supplied as
+\texttt{rule30\_inverse\_verifier.py}. The proof explains why these
+finite assertions cover arbitrary spatial periods or arbitrary remote
+tails. They are not extrapolations from a bounded singleton simulation.
+
+\section{The inverse transducer and spatial period growth}
+\label{sec:period}
+
+\subsection{One inverse step}
+Given an output row \(y\), an inverse scan from right to left solves
+\begin{equation}\label{eq:inverse}
+ x_{j-1}=y_j\XOR(x_j\OR x_{j+1}).
+\end{equation}
+The raw state is \((x_j,x_{j+1})\). Merge the states into three classes
+\[
+ A=00,\qquad B=01,\qquad C=\{10,11\}.
+\]
+The new class after reading one output symbol is
+\begin{equation}\label{eq:threeclass}
+\begin{array}{c|ccc}
+ &A&B&C\\ \hline
+0&A&C&C\\
+1&C&A&B
+\end{array}.
+\end{equation}
+The emitted predecessor bit equals one exactly when the new class is
+\(C\). Thus a class itinerary determines all emitted bits. In particular
+the merging of \(10\) and \(11\) hides no further spatial period:
+the two raw states also become identical after one more scan symbol.
+
+\begin{lemma}[Periodic inverse criterion]\label{lem:inversecriterion}
+Let \(y\) be a nonconstant periodic row of least period \(m\).
+Every periodic predecessor has least period \(m\) or \(2m\).
+A predecessor of least period \(2m\) exists if and only if
+\begin{enumerate}\renewcommand{\labelenumi}{(\roman{enumi})}
+\item every cyclic run of ones in \(y\) has length different from
+      \(1\pmod3\), and
+\item the number \(\chi(y)\) of cyclic runs of length \(2\pmod3\)
+      in one least period is odd.
+\end{enumerate}
+The periodic predecessors of the all-zero row are the two constant
+rows. The periodic predecessors of the all-one row are the three
+translates of \((100)^\infty\), of least period three.
+\end{lemma}
+\begin{proof}
+Immediately after a scanned zero the possible classes are \(A,C\).
+Reading \(r\) ones followed by the next zero acts on this pair by
+identity, a constant map to \(C\), or interchange, according as
+\(r\equiv0,1,2\pmod3\). Since a nonconstant periodic row contains a zero,
+the map over one full period has cycles of length at most two.
+A periodic predecessor therefore has a period dividing \(2m\);
+its least period must be a multiple of \(m\), because its image has
+least period \(m\). This proves the dichotomy.
+
+A run of length \(1\pmod3\) makes the period map constant and excludes
+doubling. Without such a run the period map is a permutation of \(A,C\);
+it interchanges them precisely when the number of length-\(2\pmod3\)
+runs is odd. In that case the two-cycle gives a periodic predecessor
+of period \(2m\), and its differing classes at a zero emit differing
+bits, so its period cannot be \(m\). This proves both directions.
+
+For the zero output the inverse equation is
+\(x_{j-1}=x_j\OR x_{j+1}\), so \(x_{j-1}\ge x_j\);
+periodicity forces a constant row. Both constants work.
+For the one output the class map in \eqref{eq:threeclass} is a
+three-cycle. Its emitted bits give exactly the three translates of
+\((100)^\infty\). The remaining raw state is transient.
+\end{proof}
+
+\begin{lemma}[Reset words]\label{lem:reset}
+The scan words \(010\) and \(011110\) each synchronize the three
+quotient classes. A periodic output containing either word has a
+unique full-line predecessor, whose period divides every period
+of that output.
+\end{lemma}
+\begin{proof}
+Apply \eqref{eq:threeclass}. The map for \(010\) is constant; inserting
+three more ones does not change it because the one-map has order
+three. A resetting occurrence arbitrarily far to the right fixes
+every desired emitted bit. Periodicity supplies such occurrences.
+Scanning from arbitrary raw states farther and farther to the right
+therefore stabilizes each bit and constructs a predecessor satisfying
+every local equation; all predecessors coincide. Translating it by an output
+period gives another predecessor, hence the same one.
+\end{proof}
+
+These words synchronize the \emph{quotient} states. They need not
+immediately synchronize the two raw bits at the cut; one further symbol
+does so. Our finite scan estimates below count raw states and keep this
+endpoint distinction.
+
+\subsection{The earlier separation by two}
+\begin{lemma}[No consecutive inverse doublings]\label{lem:two}
+Two successive steps in a periodic backward chain cannot both double
+the least period of a nonconstant row.
+\end{lemma}
+\begin{proof}
+Suppose \(Fx=y\) doubles the least period when read backward.
+Lemma~\ref{lem:inversecriterion} says that \(y\) has no isolated black
+cell. If \(x\) also had no isolated black cell, each of its black runs
+would have length at least two. A white gap of length one in \(x\)
+creates an isolated black output at the first black site following the
+gap. A white gap of length at least three creates an isolated black
+output at its first white site. Therefore every white gap of \(x\)
+would have length two. Direct substitution in \eqref{eq:F} then makes
+every black run of \(y\) have length exactly three: the two white sites
+and the first black site of the next run form the output run.
+The period map of \(y\) would be identity on \(A,C\), contrary to
+doubling. Thus \(x\) contains \(010\), and
+Lemma~\ref{lem:reset} prevents a further doubling.
+\end{proof}
+
+This elementary lemma is the source of the older exponent \(1/2\)
+in inverse-period growth and, after the transfer below, the older
+coefficient two in the double-logarithmic return bound.
+
+\subsection{Four-step separation}
+\begin{theorem}[Four-step separation]\label{thm:four}
+Let \(d<e\) be consecutive indices at which the least period doubles
+in a periodic backward chain, where the step of index \(i\) goes
+from \(z_{i-1}\) to \(z_i\). If the period \(P=\per(z_{d-1})\)
+is even and \(P>4\), then \(e-d\ge4\).
+\end{theorem}
+
+\begin{proof}
+Set \(k=e-d\) and \(C=z_{e-1}\). There is no intermediate doubling,
+so \(\per(C)=2P\), \(\per(F^kC)=P\), and \(C\) admits a doubled
+predecessor. Compare \(C\) with its translate by \(P\).
+They are distinct, have the same \(F^k\) image, and satisfy the
+run restriction in Lemma~\ref{lem:inversecriterion}.
+
+They cannot agree on \(2k\) consecutive bits. Indeed \(F^k\) is
+permutive in its extreme left input: its local formula is that input
+XOR a function of the other \(2k\) inputs. Given equal outputs and
+an equal \(2k\)-bit window, the next bit to the left must agree.
+Iterating gives equality on a half-line, and periodicity then gives
+equality everywhere, a contradiction.
+
+For each \(k=1,2,3\), form the following finite directed graph.
+A vertex \((u,v,r,s)\) consists of unequal words \(u,v\) of length
+\(2k\), read from physical left to right, and terminal black-run
+residues \(r,s\pmod3\). If a word contains a zero, its residue is
+the number of trailing ones modulo three. For an all-one word any
+residue is admitted. Append bits \(\alpha,\beta\) at the right.
+An edge is allowed precisely when:
+\begin{enumerate}\renewcommand{\labelenumi}{(\alph{enumi})}
+\item no appended zero closes a run of residue one;
+\item the literal \(k\)-step Rule 30 cones on \(u\alpha\) and
+      \(v\beta\) have equal outputs;
+\item the two new \(2k\)-bit cuts remain unequal.
+\end{enumerate}
+The residues update by adding one modulo three on a black append
+and becoming zero on a white append. Give the edge the weight
+\begin{equation}\label{eq:edgeweight}
+ e=\ind_{\{\alpha=0,r=2\}}\XOR\ind_{\{\beta=0,s=2\}}.
+\end{equation}
+Track interchange, denoted \(\swap\), exchanges \(u,v\) and \(r,s\).
+
+The actual pair of periodic rows gives a closed walk of length \(2P\).
+Advancing by \(P\) interchanges tracks. Hence its cyclic strongly
+connected component must be invariant under \(\swap\).
+The complete finite component calculation is Table~\ref{tab:scc}.
+Here \emph{cyclic} excludes isolated vertices with no self-loop.
+The construction enumerates every allowed vertex and all four
+appended bit pairs; Appendix~\ref{app:code} gives the full
+calculation.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{cl}
+\hline
+\(k\)&Cyclic components: (vertices, internal edges, swap invariance)\\
+\hline
+1&\(2(3,3,\mathrm{no})\)\\
+2&\(2(3,3,\mathrm{no}),\ 2(10,12,\mathrm{no}),\
+                                      (8,8,\mathrm{yes})\)\\
+3&\(8(3,3,\mathrm{no}),\ 2(8,8,\mathrm{no}),\
+       2(14,16,\mathrm{no}),\
+       (8,8,\mathrm{yes}),\ (26,30,\mathrm{yes})\)\\
+\hline
+\end{tabular}
+\caption{Complete cyclic-component census. A leading integer is
+a multiplicity, not a period bound.}\label{tab:scc}
+\end{table}
+
+The invariant eight-vertex component is a simple directed cycle.
+It emits a spatial row of period dividing eight, impossible because
+\(\per(C)=2P>8\). On the remaining invariant component, with
+26 vertices and 30 edges, the finite calculation gives a potential
+\(\phi:V\to\Ftwo\) satisfying, on every internal edge,
+\begin{equation}\label{eq:potential}
+ e=1+\phi(\text{source})+\phi(\text{target}),\qquad
+ \phi(\swap v)=\phi(v).
+\end{equation}
+For readability, the complete branch structure is given in
+Table~\ref{tab:branches}. Let
+\[
+ U=(27,63,2,2),\quad V=(31,59,2,2),\quad
+ W=\swap(V),\quad Z=\swap(U),
+\]
+where cut words are binary integers with their rightmost symbol
+least significant. Put \(X=1000011111\), \(Y=1111111011\).
+All nonbranch vertices have one internal outgoing edge.
+Each displayed branch path has weight equal to its length modulo two.
+The verifier checks the paths and, independently of this compression,
+checks \eqref{eq:potential} on all 30 edges.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{cccc}
+\hline
+Path&Appended words on the two tracks&Length&Weight\\
+\hline
+\(U\to U\)&\(011/111\)&3&1\\
+\(U\to V\)&\(X/Y\)&10&0\\
+\(V\to Z\)&\(111/011\)&3&1\\
+\(V\to W\)&\(Y/X\)&10&0\\
+\(W\to U\)&\(011/111\)&3&1\\
+\(W\to V\)&\(X/Y\)&10&0\\
+\(Z\to Z\)&\(111/011\)&3&1\\
+\(Z\to W\)&\(Y/X\)&10&0\\
+\hline
+\end{tabular}
+\caption{All paths between branch vertices in the 26-state component.}
+\label{tab:branches}
+\end{table}
+
+Sum \eqref{eq:potential} along a half-period path, from a vertex
+\(v\) to \(\swap v\). Its weight is \(P\pmod2\).
+The two tracks over those \(P\) steps together traverse a whole
+least period of \(C\), so this weight is exactly \(\chi(C)\pmod2\).
+Since \(P\) is even, \(\chi(C)\) is even. This contradicts
+Lemma~\ref{lem:inversecriterion}. Thus none of \(k=1,2,3\) is possible.
+\end{proof}
+
+The role of the finite graph is a complete classification of possible
+local cut transitions. Its closed walks may have any length. No bound
+on the candidate spatial period was imposed in the proof.
+
+\begin{corollary}[Uniform inverse-period growth]\label{cor:growth}
+Every periodic backward chain of depth \(h\) satisfies
+\begin{equation}\label{eq:growth}
+ \per(z_h)\le16\,\per(z_0)\,2^{h/4}.
+\end{equation}
+\end{corollary}
+\begin{proof}
+Away from constants, an inverse step either preserves or doubles
+the least period. The transition from the all-one row to period
+three can occur at most once: a constant row cannot map forward
+to a nonconstant one. After the first two doublings, every further
+doubling base is even and at least eight.
+If there are \(D\ge3\) doublings, the third has index at least three;
+Theorem~\ref{thm:four} then gives
+\(h\ge3+4(D-3)=4D-9\). The inequality
+\(D\le h/4+9/4\) also holds when \(D\le2\).
+Accounting for the one possible factor three,
+\[
+ \per(z_h)\le3\per(z_0)2^D
+ \le3\,2^{9/4}\per(z_0)2^{h/4}
+ <16\per(z_0)2^{h/4}.
+ \qedhere
+\]
+\end{proof}
+
+\section{Sharpness of a single four-step gap}\label{sec:sharpness}
+
+\begin{theorem}[Dyadic sharpness]\label{thm:sharpness}
+For every \(P=2^m\ge1024\), there are periodic rows \(C,D\) with
+\(FD=C\) and the following exact least periods:
+\begin{equation}\label{eq:sharpperiods}
+\begin{array}{c|rrrrrr}
+\text{row}&F^4C&F^3C&F^2C&FC&C&D\\ \hline
+\text{least period}&P&2P&2P&2P&2P&4P .
+\end{array}
+\end{equation}
+Thus a uniform lower bound of five for an individual inverse-doubling
+gap is false.
+\end{theorem}
+\begin{proof}
+Use the two-track construction from the preceding proof with \(k=4\)
+and initial state \(u=(0,25,0,1)\), whose cuts are
+\(00000000\) and \(00011001\). The following pairs of appended words
+are finite certificates:
+\begin{center}
+\begin{tabular}{cl}
+\hline
+Path&First track / second track\\
+\hline
+\(A\)&\texttt{00000011111000111000000000}\\
+&\texttt{11011101101111111100011001}\\[2pt]
+\(B\)&\texttt{0000001110110000110111011101100000000}\\
+&\texttt{1101110111011111000000111011000011001}\\[2pt]
+\(R\)&\texttt{000000111011000011001}\\
+&\texttt{110111011101100000000}\\
+\hline
+\end{tabular}
+\end{center}
+Every one of their 84 letters satisfies the four-step cone equality,
+unequal-cut condition, and run restriction.
+Paths \(A,B\) have lengths 26,37, end at \(u\), and have weight zero.
+Path \(R\) has length 21, ends at \(\swap u\), and has weight one.
+These assertions are literal finite checks, included in the verifier.
+
+For the chosen \(P\), define
+\[
+ b=19(P-21)\bmod26,\quad 0\le b\le25,\qquad
+ a=\frac{P-21-37b}{26}.
+\]
+Because \(37\cdot19\equiv1\pmod{26}\), \(a\) is integral.
+Moreover \(P-21\ge1003>37\cdot25\), so \(a\ge0\).
+The concatenation \(Q=A^aB^bR\) is a path of length \(P\)
+from \(u\) to \(\swap u\), of weight one. Follow it by its
+track-swapped copy. Closure gives a periodic two-track row,
+whose first track \(C\) is the first append word of \(Q\)
+followed by the second, repeated with period \(2P\).
+The second track is its translate by \(P\).
+The cuts remain unequal, so \(C\) is not \(P\)-periodic.
+Since \(2P\) is a power of two, every proper divisor of \(2P\)
+divides \(P\); therefore \(\per(C)=2P\).
+
+Every four-step output cone agrees with the cone translated by \(P\),
+so \(F^4C\) has period dividing \(P\). The run restrictions hold at
+the cyclic joins as well, because the full cut states close.
+The weight of \(Q\) counts qualifying runs over the entire \(2P\)
+period, the two tracks supplying its two halves. Thus \(\chi(C)\)
+is odd, and Lemma~\ref{lem:inversecriterion} supplies \(D\) with
+\(\per(D)=4P\).
+
+A nonconstant row with dyadic spatial period cannot evolve to a
+constant. Its first all-zero image would already have a constant
+predecessor; its first all-one image would have a period-three
+predecessor. Both are impossible by Lemma~\ref{lem:inversecriterion}
+and divisibility of forward periods. Hence every row in
+\eqref{eq:sharpperiods} is nonconstant, and
+\[
+ \per(F^4C)\ge\frac{\per(C)}{16}=\frac P8\ge128.
+ \]
+All five inverse-step bases are even and greater than four.
+At least one of the first four steps doubles, because
+\(\per(F^4C)\mid P\) and \(\per(C)=2P\); the fifth step doubles.
+If \(i\le4\) is the last preceding doubling index, the separation
+theorem gives \(5-i\ge4\). Thus \(i=1\), and there were no other
+doublings among the first four. This proves the entire period list.
+\end{proof}
+
+For the smallest parameter \(P=1024\), \(a=3,b=25\).
+The verifier additionally computes the whole periodic rows and obtains
+\(2048,2048,2048,2048,1024\) for
+\(C,FC,F^2C,F^3C,F^4C\). It finds no predecessor of period 2048
+and exactly two predecessors of period 4096.
+The infinite family follows from the concatenation proof, not from
+that one finite instance.
+
+\begin{remark}[What sharpness does not mean]\label{rem:sharpness}
+The construction attains one gap of four for unbounded base periods.
+It does not construct arbitrarily long sequences of gaps four and
+does not prove that the average growth exponent \(1/4\) in
+\eqref{eq:growth} is optimal. Its nonconstant dyadic rows never
+erase to zero. Thus it does not exclude a stronger theorem for
+the special inverse lineage of the all-white row.
+\end{remark}
+
+\section{Uniform periodic patches and return bounds}
+\label{sec:patches}
+
+\subsection{Anchored coordinates}
+Move with the expanding left edge:
+\[
+ a_t(i)=x_t(i-t),\qquad
+ (\Psi a)_i=a_{i-2}\XOR(a_{i-1}\OR a_i).
+\]
+Let \(\mathcal O\) be the anchored rows \(a_i=0\) for \(i<0\),
+\(a_0=1\), with arbitrary binary entries for \(i>0\).
+The map \(\Psi\) preserves \(\mathcal O\).
+It differs from \(F\) by a spatial shift. In particular,
+a \(\Psi\)-backward chain becomes an \(F\)-backward chain
+by translating its depth-\(j\) row by \(j\); their spatial
+least periods agree.
+
+\begin{lemma}[Uniform eight-bit synchronization]\label{lem:eight}
+For every \(a\in\mathcal O\) and every \(t\ge8\), the first
+eight bits of \(\Psi^t a\), encoded with bit \(i\) at weight \(2^i\),
+are either 19 or 123. These two residues alternate under \(\Psi\).
+\end{lemma}
+\begin{proof}
+The first eight bits evolve autonomously by
+\[
+ q\longmapsto ((q\ll2)\XOR((q\ll1)\OR q))\bmod256.
+\]
+Enumerate all 128 odd residues modulo 256. The successive image
+cardinalities at times zero through eight are
+\[
+128,\ 47,\ 23,\ 15,\ 10,\ 6,\ 4,\ 3,\ 2,
+\]
+and the last image is exactly \(\{19,123\}\), with \(19\leftrightarrow123\).
+This complete finite calculation is in the verifier.
+Triangular dependence on lower indices makes it independent of every
+bit beyond index seven.
+\end{proof}
+
+The low-first words are \(11001000\) and \(11011110\).
+The first contains the reset \(010\); the second contains \(011110\).
+It would be incorrect to claim that both contain \(010\).
+
+\begin{lemma}[Finite inverse scan]\label{lem:finitescan}
+Suppose a true output of \(\Psi\) agrees with a full-line periodic
+comparison word of period \(m\) on \([L,U]\).
+If the interval is long enough for \(4m\) inverse transitions,
+there is a periodic predecessor of the comparison word agreeing
+with the true predecessor on
+\begin{equation}\label{eq:scaninterval}
+ [L-2,U-4m].
+\end{equation}
+The periodic predecessors produced in successive applications
+form a compatible backward chain.
+\end{lemma}
+\begin{proof}
+Read the known output from right to left, using the true raw pair
+at the right endpoint. A state is this pair together with position
+modulo \(m\), so there are at most \(4m\) states. A repeated state
+occurs within \(4m\) transitions; thereafter the actual scan
+follows a cycle. Periodically extend that cycle, including its
+output phase. It gives an exact predecessor of the full comparison
+word. Its emitted bits and the final raw pair give agreement down
+to \(L-2\); discarding \(4m\) sites at the upper end is conservative.
+Each new periodic word was constructed as a predecessor of the
+preceding comparison. Hence the chain is compatible, as required
+to apply Corollary~\ref{cor:growth}.
+\end{proof}
+
+\begin{theorem}[Uniform periodic-patch bound]\label{thm:patch}
+Let \(a\in\mathcal O\), \(t,C\in\NN\), and \(m\ge1\).
+If \(\Psi^t a\) agrees on \([C,t-1]\) with a full-line word
+of period \(m\), then, with \(A=\Aconst\),
+\begin{equation}\label{eq:patchbound}
+ t\le A\bigl(C+m^2 2^{C/4}+1\bigr).
+\end{equation}
+An empty interval is permitted and gives a trivial case.
+\end{theorem}
+\begin{proof}
+Assume \(C<t\). Put
+\[
+ r=\lceil C/2\rceil,\qquad M=\lceil16m2^{r/4}\rceil.
+\]
+Apply Lemma~\ref{lem:finitescan} backward \(r\) times.
+By \eqref{eq:growth} their periods are at most \(16m2^{j/4}\)
+at depth \(j\), and their total right-end loss is less than
+\begin{equation}\label{eq:initialloss}
+ 64m\sum_{j=0}^{r-1}2^{j/4}
+ <340m2^{r/4}<22M .
+\end{equation}
+For \(r=0\) the loss is zero.
+The left endpoint is now \(C-2r\le0\).
+
+As long as the interval includes indices \(0,\ldots,7\)
+and the true age is at least eight, the comparison contains
+one of the reset words from Lemma~\ref{lem:eight}.
+Lemma~\ref{lem:reset} then gives a unique periodic predecessor
+and prevents any further period increase.
+Take another \(M\) scans, all of periods at most \(M\).
+Their total additional right loss is at most \(4M^2\).
+The left endpoint is at most \(-2M\).
+
+For explicit endpoint control, suppose
+\begin{equation}\label{eq:threshold}
+ t>C+r+4M^2+24M+16.
+\end{equation}
+Before each of the first \(r\) scans the interval is longer than
+the required \(4m_j\) transitions: its left endpoint is at most
+\(C\), each \(m_j\le M\), and the displayed budget leaves more
+than \(4M\) sites in addition to \(C\).
+Before each subsequent scan it contains \(0,\ldots,7\) and
+more than \(4m_j\) known sites. Indeed even after all scans
+the right endpoint is greater than
+\(C+r+2M+15\), by \eqref{eq:initialloss}.
+Every scanned age is at least eight because
+\(t-r-M>8\). Thus all uses of the finite scan and reset lemmas
+are justified.
+
+At the end the periodic comparison, of period at most \(M\),
+agrees with the true anchored row on \(M\) consecutive negative
+sites and at site zero. Those negative sites are all zero, while
+site zero is one. A periodic word of period at most \(M\)
+cannot have this property. Hence \eqref{eq:threshold} is impossible.
+
+Finally \(M<21m2^{C/8}\) and \(C+r\le2C+1\). Writing
+\(w=m2^{C/8}\ge1\), the right side of \eqref{eq:threshold}
+is at most
+\[
+ 2C+1+4(21w)^2+24(21w)+16
+ \le2C+2284w^2+1
+ \le A(C+w^2+1).
+ \]
+This proves \eqref{eq:patchbound}; if \(C\ge t\), it is immediate.
+\end{proof}
+
+The finite scan uses the actual \(4m\)-state transient bound.
+It does not assume that an inverse spatial tail starts within
+its inverse depth, an assertion that is false in the source record.
+
+\begin{corollary}\label{cor:restart}
+If an anchored row at age \(h\) agrees with an \(m\)-periodic
+word on \([C,U]\), where \(0\le C\le U<h\), then
+\begin{equation}\label{eq:restart}
+ U+1\le A(C+m^2 2^{C/4}+1).
+\end{equation}
+Also no row in \(\bigcap_{t\ge0}\Psi^t(\mathcal O)\) has an
+eventually spatially periodic positive tail.
+\end{corollary}
+\begin{proof}
+For the first assertion restart the anchored trajectory at age
+\(h-(U+1)\) and apply Theorem~\ref{thm:patch} at relative age
+\(U+1\). For the second, an eventual tail of period \(m\)
+starting at \(C\), together with membership in every
+\(\Psi^t(\mathcal O)\), would apply \eqref{eq:patchbound}
+for arbitrarily large \(t\), with \(C,m\) fixed.
+\end{proof}
+
+\subsection{Uniform stationary matches}
+\begin{theorem}[Two quantitative match inequalities]\label{thm:matches}
+For any orbit with initial condition \eqref{eq:anchored-input},
+let \(0\le a<b\), \(k=b-a\), and \(C=b-L(b,a)\ge1\).
+Then
+\begin{align}
+ k&\le A(C+2^{C/4}+1),\label{eq:lagbound}\\
+ b&\le4^k+A(C+16^k2^{C/4}+1).\label{eq:agebound}
+\end{align}
+\end{theorem}
+\begin{proof}
+Let \(R=\Psi^a a_0\), the earlier anchored row.
+The stationary negative match is exactly
+\begin{equation}\label{eq:matchrelation}
+ (\Psi^k R)_i=R_{i-k}\qquad(C\le i\le b-1).
+\end{equation}
+If \(k>C\), this supplies an all-white interval \([C,k-1]\)
+in \(\Psi^kR\), since \(R_j=0\) for \(j<0\).
+Theorem~\ref{thm:patch} with relative age \(k\) and \(m=1\)
+gives \eqref{eq:lagbound}. If \(k\le C\), that inequality is
+automatic.
+
+The local formula for \(\Psi^k R\) has extreme left variable
+\(R_{i-2k}\) with coefficient one. Thus
+\eqref{eq:matchrelation} solves \(R_{i-2k}\) uniquely
+from the following \(2k\) bits, including \(R_{i-k}\).
+This is an autonomous right-to-left scan on \(4^k\) states.
+If enough matched sites are available, within \(4^k\)
+transitions it enters a cycle. Periodically extend that cycle:
+\(R\) agrees with a word of period \(m\le4^k\) on
+\[
+ [C-2k,b-1-4^k].
+ \]
+Set \(U=b-1-4^k\). If \(U<C\), then \(b\le C+4^k\)
+and \eqref{eq:agebound} is immediate.
+Otherwise the scan has enough sites, and we may restrict its
+agreement interval to \([C,U]\). Since \(4^k\ge k\),
+\(U+1\le a\), so Corollary~\ref{cor:restart} applies to this
+true age-\(a\) row. It gives
+\[
+ b-4^k\le A(C+16^k2^{C/4}+1),
+ \]
+as required. The scan uses a true time shift of one orbit;
+an arbitrary finite ancestry surrogate would not justify this step.
+\end{proof}
+
+\begin{corollary}[All-lag and fixed-lag deficits]\label{cor:deficits}
+Uniformly over \(0\le a<b\), \(b\ge2\),
+\begin{equation}\label{eq:loglog}
+ b-L(b,a)>4\log_2\ln b-80.
+\end{equation}
+For each fixed integer \(k\ge1\), and all \(b\ge k\),
+\begin{equation}\label{eq:fixedlag}
+ L(b,b-k)\le b-4\log_2 b+4\log_2D_k,\qquad
+ D_k=4^k+A(16^k+4).
+\end{equation}
+In particular \(L(b,b-k)<b-4\log_2b+16k+76\).
+If \(n\) negative bits match at arbitrary ages \(a<b\), then
+\begin{equation}\label{eq:uniformlag}
+ b-n>4\log_2(b-a)-76.
+\end{equation}
+\end{corollary}
+\begin{proof}
+Put \(q=2^{C/4}\). For \(C\ge0\), \(C\le3q\).
+Equations \eqref{eq:lagbound}--\eqref{eq:agebound} yield
+\[
+ k\le5Aq,\qquad b\le(5A+1)16^kq.
+ \]
+Since \(\ln(5A+1)<16\), \(\ln16<3\), and \(\ln q<3q\),
+\[
+ \ln b<(15A+19)q<2^{20}q.
+ \]
+Taking a base-two logarithm gives \eqref{eq:loglog}.
+With \(k\) fixed, \eqref{eq:agebound} instead gives
+\(b\le D_kq\), proving \eqref{eq:fixedlag}.
+The estimate \(D_k<2^{19}16^k\) proves its simpler form.
+Finally \(k\le5Aq<2^{19}q\) gives
+\(C>4\log_2 k-76\). A shorter observed match has
+\(b-n\ge b-L(b,a)=C\), giving \eqref{eq:uniformlag}.
+\end{proof}
+
+The constants in \eqref{eq:loglog} are deliberately generous.
+For example a uniform integer cutoff for a fixed deficit \(C\)
+can be chosen as \(2^{\,2^{21+\lceil C/4\rceil}}\).
+These are asymptotic obstructions, not numerically sharp estimates
+for modest simulated ages. The constant in the fixed-lag bound
+depends on the lag; it cannot be silently used as a uniform constant.
+
+\begin{corollary}[Stationary patch count]\label{cor:patchcount}
+For every \(n\ge2\),
+\begin{equation}\label{eq:patchcount}
+ I(n)\ge n+4\log_2\ln n-80.
+\end{equation}
+\end{corollary}
+\begin{proof}
+Ages \(0,\ldots,n\) give \(n+1\) distinct patches, since their
+leftmost black sites differ. Let
+\[
+ s=\max\{0,\lfloor4\log_2\ln n-80\rfloor\}.
+ \]
+Each further age \(b=n+1,\ldots,n+s\) gives a patch different
+from every earlier age. Otherwise \(L(b,a)\ge n\), so
+\(b-L(b,a)\le b-n\le s\), contrary to
+\eqref{eq:loglog} and \(b>n\).
+Thus \(I(n)\ge n+s+1\), which implies \eqref{eq:patchcount}.
+\end{proof}
+
+\subsection{The conditional return-time theorem}
+\begin{theorem}[First repeated masked block]\label{thm:return}
+Assume, only for this theorem, that the singleton center is periodic
+with period \(p\ge1\) from onset \(T\ge0\).
+Define
+\[
+ q(t)=(1-c(t))x_t(1),\qquad
+ Y_j=(q(T+pj),\ldots,q(T+pj+p-1))\quad(j\ge0).
+ \]
+For \(n\ge1\), let
+\begin{equation}\label{eq:j}
+ j(n)=\min\{j\ge1:\exists\,0\le i<j,\
+          Y_i\cdots Y_{i+n-1}=Y_j\cdots Y_{j+n-1}\}.
+\end{equation}
+This minimum exists. It is the zero-based \emph{later starting
+position of the first repeated factor anywhere}, not the first
+return of the initial factor. Then
+\begin{align}
+ j(n)&>n-T/p &&(n\ge1),\label{eq:base-return}\\
+ j(n)&\ge n+\frac4p\log_2\ln n-\frac{T+80}{p}
+                                      &&(n\ge2).\label{eq:return}
+\end{align}
+\end{theorem}
+\begin{proof}
+The alphabet of \(p\)-bit blocks is finite, so some two length-\(n\)
+factors repeat. Let their starts be \(i<j=j(n)\), and put
+\(a=T+pi\), \(b=T+pj\). These ages have the same phase of the
+assumed periodic center and hence the same entire future boundary
+word for the negative ray.
+
+The rule at site zero gives the exact sideways identity
+\begin{equation}\label{eq:sideways}
+ x_t(-1)=c(t+1)\XOR c(t)\XOR q(t).
+\end{equation}
+Under a fixed future boundary at zero, the first \(N\) observations
+at site \(-1\) determine the first \(N\) negative input bits.
+To see this directly, the observation after \(d\) steps is the
+input at site \(-d-1\) XOR a function of the sites
+\(-d,\ldots,-1\) and the boundary; no deeper site can affect it.
+Successively solving these triangular equations proves the
+assertion, including its converse.
+
+The \(np\) matching masks and \eqref{eq:sideways} therefore imply
+\(L(b,a)\ge np\). Since \(L(b,a)\le b-1\),
+\(b\ge np+1\), proving \eqref{eq:base-return}.
+For \(n\ge2\), \eqref{eq:loglog} gives
+\[
+ T+p(j-n)=b-np\ge b-L(b,a)
+   >4\log_2\ln b-80
+   \ge4\log_2\ln n-80.
+ \]
+Weakening the resulting strict inequality gives \eqref{eq:return}.
+\end{proof}
+
+For the alternate convention in which the first repeat is measured by
+the length of a prefix containing both factors, that quantity is
+\(r(n)=n+j(n)\). Confusing these two conventions would change the
+leading term.
+
+The elementary inverse-growth estimate from Lemma~\ref{lem:two}
+has exponent \(1/2\). Running the same finite-scan transfer with that
+estimate gives \(I(n)\ge n+2\log_2\ln n-O(1)\) and
+\(j(n)\ge n+(2/p)\log_2\ln n-O_{T,p}(1)\).
+These are the earlier twice-log-log results. The stronger
+\eqref{eq:patchcount} and \eqref{eq:return} preserve their hypotheses
+and supersede their coefficient; they do not turn them into an
+unconditional statement about the center.
+
+\begin{remark}[The missing implication]\label{rem:missing}
+The masked word \(Y\) may be aperiodic even if \(c\) were periodic.
+In fact, under that hypothesis \(Y\) must be aperiodic:
+otherwise \eqref{eq:sideways} would make both columns \(-1,0\)
+eventually periodic with a common onset and period. Repeatedly solving
+the rule sideways propagates that period to every column on the left
+with the same onset. Choose an age at that phase beyond the onset
+and its new leftmost black site. The propagated periodicity equates
+that black bit with an earlier zero, a contradiction.
+This is the familiar adjacent-column obstruction, not a new solution
+of the single-column question. No upper bound incompatible with
+\eqref{eq:return} is proved here.
+\end{remark}
+
+\section{An exact backward decision rule and its nonlocality}
+\label{sec:backward}
+
+\subsection{A finite positive ray with an imposed wall}
+For this section only, encode the positive sites of a finite row by
+\[
+ n=\sum_{j\ge1}x(j)2^{j-1}\in\NN.
+\]
+The wall value \(x_t(0)=g_t\) is supplied externally.
+With integer bit operations, one update is
+\begin{equation}\label{eq:R}
+ R_g(n)=2n\XOR(n\OR(n\sh1))\XOR g,\qquad g\in\{0,1\}.
+\end{equation}
+The symbol \(n\sh r=\lfloor n/2^r\rfloor\) is a right shift.
+Define the triangular map
+\begin{equation}\label{eq:U}
+ U(n)=n\XOR((n\sh1)\OR(n\sh2)).
+\end{equation}
+
+\begin{lemma}[Exact finite decoder]\label{lem:decoder}
+The map \(U:\NN\to\NN\) is a bijection, preserves the bit length
+of a nonzero integer, and commutes with right shifts, as does
+its inverse. Given a finite output row \(m\), its unique finite
+predecessor with some wall bit is
+\begin{equation}\label{eq:previous}
+ n=U^{-1}(m\sh1),\qquad
+ g=\bit_0(m)\XOR\bigl(\bit_0(n)\OR\bit_1(n)\bigr).
+\end{equation}
+In an actual finite history, for every available backward depth \(r\),
+\begin{equation}\label{eq:iterateprevious}
+ n_{t-r}=U^{-r}(n_t\sh r)=(U^{-r}n_t)\sh r.
+\end{equation}
+\end{lemma}
+\begin{proof}
+To solve \(U(n)=y\), begin above the finite right end with
+two zero bits and solve in decreasing index:
+\[
+ n_j=y_j\XOR(n_{j+1}\OR n_{j+2}).
+\]
+This produces exactly one finite solution. Its highest nonzero bit
+is the highest nonzero bit of \(y\), so bit length is preserved.
+The formula for \(U\) commutes with right shifts; its inverse does
+too, by uniqueness. Equation \eqref{eq:R} gives
+\(R_g(n)\sh1=U(n)\). Its low bit is
+\(\bigl(\bit_0(n)\OR\bit_1(n)\bigr)\XOR g\).
+This proves \eqref{eq:previous}. Iteration and commutation give
+\eqref{eq:iterateprevious}.
+\end{proof}
+
+Finite support is indispensable here: it supplies the zero tail from
+which the inverse is evaluated. The lemma does not say that an
+arbitrary finite prefix determines the inverse independently of
+the remote tail.
+
+\subsection{The certified return subsystem}
+Impose the alternating wall \(g_t=t\bmod2\). A \emph{white event}
+is an even time \(t\) with \(n_t\) odd, so the first positive
+site is black while the wall is white. Let
+\begin{equation}\label{eq:S}
+\begin{split}
+S=\{&
+103,407,679,871,1191,1431,1639,1703,2215,2727,\\
+&3175,3479,3495,3687,3751,4055,4199,4263,4503,\\
+&4775,4967,5015,5287,5527,5735,5799,6055,6247,\\
+&6311,6567,6823,7063,7271,7591,7783,7847,8039\}.
+\end{split}
+\end{equation}
+At a white event in the cylinder \(n\bmod8192\in S\), define
+\[
+ b(n)=
+ \begin{cases}1,&n\bmod64=23,\\0,&n\bmod64=39,\end{cases}
+ \qquad
+ s(n)=
+ \begin{cases}6,&b(n)=1,\\10,&b(n)=0.\end{cases}
+\]
+All elements of \(S\) have one of these two residues.
+The label records the \emph{outgoing} gap.
+
+\begin{lemma}[Complete 13-bit return certificate]\label{lem:returnsystem}
+Every finite or infinite positive ray in a cylinder of \(S\),
+started at a white event, has its next white event after exactly
+\(s(n)\) steps, and the next event again lies in a cylinder of \(S\).
+For successive events \(u<t\), the six chronological values at
+physical site 6, at times \(t-6,\ldots,t-1\), are as follows:
+\begin{equation}\label{eq:site6}
+\begin{array}{c|c}
+(b_u,b_t)&\text{site-6 word}\\ \hline
+(0,0)&001111\\
+(0,1)&011010\\
+(1,0)&010111\\
+(1,1)&000010 .
+\end{array}
+\end{equation}
+\end{lemma}
+\begin{proof}
+For each \(v\in S\), let \(s=s(v)\). Enumerate the \(2^s\)
+completions \(v+2^{13}e\), \(0\le e<2^s\), of the first
+\(13+s\) positive bits. At each update retain only the outputs
+whose entire neighborhoods are known; this drops the last bit.
+Use the alternating wall. For every completion the only even
+times with a black site 1 in \(0,\ldots,s\) are \(0,s\);
+the final 13-bit word is in \(S\); and the last six site-6
+values are precisely \eqref{eq:site6}.
+
+There are eight source states of duration six and 29 of duration
+ten, so the exact number of causal completions is
+\(8\cdot64+29\cdot1024=30208\).
+The completion counts for the four rows of \eqref{eq:site6}
+are respectively \(26624,3072,448,64\).
+The verifier enumerates these finite sets with the literal truth table
+of \eqref{eq:F}. It also reconstructs \(S\) as the projected
+forward closure from residue 4055 and checks equality with the
+complete displayed list.
+
+For soundness, the first \(w\) positive output bits after \(s\)
+steps depend only on the first \(w+s\) input bits and the given
+wall. Therefore the enumeration exhausts all possible remote
+tails; no unspecified bit is used. Closure then proves indefinitely
+many future events by induction. This does not assert that every
+infinite path in the projected graph has a realizing row.
+\end{proof}
+
+\subsection{The backward formulas}
+\begin{theorem}[Exact backward event decisions]\label{thm:backward}
+Let \(u<t\) be consecutive white events in a genuine
+\emph{finite-positive-ray} history in the subsystem \(S\), under
+the alternating wall. Then
+\begin{align}
+ b_u&=1-\bit_0\bigl(U^{-4}(n_t\sh9)\bigr),\label{eq:previouslabel}\\
+ b_t&=1-\bit_0\bigl(U^{-1}(n_t\sh6)\bigr).\label{eq:currentlabel}
+\end{align}
+If an earlier event \(e\le t\) itself has a genuine incoming
+return in \(S\), put \(r=t-e+1\). Then
+\begin{equation}\label{eq:earlierlabel}
+ b_e=1-\bit_0\bigl(U^{-r}(n_t\sh(r+5))\bigr).
+\end{equation}
+\end{theorem}
+\begin{proof}
+In the four words \eqref{eq:site6}, the third chronological bit
+is \(1-b_u\) and the last is \(1-b_t\). Hence
+\[
+ b_u=1-x_{t-4}(6),\qquad b_t=1-x_{t-1}(6).
+\]
+Site 6 is bit five of its encoded row.
+Use \eqref{eq:iterateprevious} and commute inverse \(U\)
+with shifts to obtain \eqref{eq:previouslabel} and
+\eqref{eq:currentlabel}. Apply the second identity at \(e\)
+and decode its time \(e-1\) row from time \(t\) to obtain
+\eqref{eq:earlierlabel}. The incoming-return hypothesis is what
+permits use of the site-6 word ending at that event.
+\end{proof}
+
+\begin{proposition}[A necessary test can depend on a remote bit]
+\label{prop:test}
+For \(m\ge0\) set
+\[
+ R_m=407+2^{18}(2^m-1).
+\]
+These rows have current label one and remain in \(S\) at future
+events. But
+\begin{equation}\label{eq:Rtest}
+ \bit_0 U^{-1}(R_m\sh6)=
+ \begin{cases}
+ 1,&m\equiv0\pmod3,\\
+ 0,&m\equiv1,2\pmod3.
+ \end{cases}
+\end{equation}
+Thus \(R_{3k}\) fails the necessary incoming condition
+\eqref{eq:currentlabel}, whereas \(R_{3k+1}\) passes that condition.
+They agree on exactly \(18+3k\) low bits.
+\end{proposition}
+\begin{proof}
+All rows have residue 407 in \(S\), so the forward assertion
+follows from Lemma~\ref{lem:returnsystem}.
+The inverse-\(U\) scanner has state \((a,b)\); on input \(y\)
+it emits \(y\XOR(a\OR b)\) and replaces its state by
+\((y\XOR(a\OR b),a)\).
+From zero state, repeated input ones give the three-cycle
+\[
+ (0,0)\longrightarrow(1,0)\longrightarrow(0,1)
+                       \longrightarrow(0,0).
+\]
+The high-to-low input word of \(R_m\sh6\), allowing leading
+zeros, is \(m\) ones, nine zeros, then \(110\).
+After the nine zeros the state is \(00\) when \(m\equiv0\pmod3\)
+and \(11\) otherwise. The final \(110\) emits low bit one
+in the first case and zero in the other cases.
+Finally \(R_{3k+1}-R_{3k}=2^{18+3k}\), proving the prefix claim.
+\end{proof}
+
+Passing this single necessary test is not sufficient to supply
+an entire returning past. The following stronger result uses
+two actual finite incoming returns.
+
+\subsection{Genuine returns with indistinguishable long prefixes}
+\begin{theorem}[No fixed observation width decides the previous gap]
+\label{thm:nonlocal}
+For \(m\ge0\), put
+\begin{equation}\label{eq:Yfamily}
+ Y_m=500583+2^{20}(2^m-1).
+\end{equation}
+For every \(\ell\ge0\), the two current rows
+\[
+ Y_{8+12\ell}\quad\hbox{and}\quad Y_{10+12\ell}
+\]
+have genuine finite alternating-wall incoming returns in \(S\),
+of durations respectively ten and six. Both have current label
+zero, both continue in \(S\) at all future events, and they
+agree on exactly \(28+12\ell\) low bits.
+Consequently no fixed finite prefix of the current row determines
+the previous gap, even on this class of genuine finite histories.
+\end{theorem}
+\begin{proof}
+Cascade ten inverse-\(U\) scanners, passing the emitted bit of
+one layer as the input of the next. Each layer has the two-bit
+state and transition used in Proposition~\ref{prop:test}.
+All ten states start at \(00\), because the positive ray is finite.
+After three input ones and after fifteen input ones the entire
+state vector is the same:
+\begin{equation}\label{eq:cascade}
+ (00,11,00,11,00,11,00,11,00,11).
+\end{equation}
+This is a finite 15-symbol calculation, reproduced in the verifier.
+Determinism implies that the state after \(q+12\) ones equals
+the state after \(q\) ones for every \(q\ge3\).
+
+For \(m\ge6\), reserve the last three input ones and the fixed
+low twenty bits of 500583 as a common 23-bit suffix of \(Y_m\).
+Increasing \(m\) by twelve leaves the state at entry to this suffix
+unchanged. Therefore the low 23 bits of \(U^{-j}(Y_m)\)
+are unchanged for each \(1\le j\le10\).
+By \eqref{eq:iterateprevious}, these bits determine the low
+13 bits of every preceding row at depths \(j\le10\),
+since \(j+12\le22\). They also determine every decoded wall
+bit in those ten steps, by \eqref{eq:previous}.
+
+It remains to check two finite bases. Direct backward decoding
+and forward substitution give Table~\ref{tab:bases}.
+The only white events between each start and its endpoint are
+times \(0,s\). Both start residues belong to \(S\) and have
+the stated outgoing gaps. Their current residue is 871
+modulo 8192, indeed 238439 modulo \(2^{18}\), and their
+current label is zero.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{rrrrrl}
+\hline
+\(m\)&Current row&Gap&Starting row&Start mod 8192&Wall word\\
+\hline
+8&267887463&10&243815&6247&\texttt{0101010101}\\
+10&1073193831&6&14922135&4503&\texttt{010101}\\
+\hline
+\end{tabular}
+\caption{Complete finite bases for the nonlocality family.
+Wall words are chronological.}\label{tab:bases}
+\end{table}
+
+The 23-bit invariance proves the same event and wall assertions
+for all \(\ell\), not just for finitely many widths.
+Uniqueness in Lemma~\ref{lem:decoder} supplies full finite
+predecessor rows at each step. Thus these are actual finite
+histories, not merely projected graph paths.
+Their future closure follows from the common current residue in
+\(S\). Finally
+\[
+ Y_{10+12\ell}-Y_{8+12\ell}=3\cdot2^{28+12\ell}.
+ \]
+Their first different bit has index \(28+12\ell\), or physical
+site \(29+12\ell\), which proves the exact prefix length.
+\end{proof}
+
+The preceding theorem is a nonlocality result for a \emph{backward
+branch decision}. It says nothing about the existence of a uniform
+eventual temporal period for every finite ray under a fixed wall.
+It also does not give the left half-line the prescribed singleton
+vacuum ancestry. In particular it does not exclude an alternating
+tail of the actual singleton center.
+
+\section{Primary literature comparison and remaining questions}
+\label{sec:literature}
+
+\subsection{Established background}
+Jen's 1986 paper proves restrictions on periodic columns, including
+the at-most-one-periodic-column conclusion for finite nonzero
+initial configurations, with periodicity interpreted eventually
+\cite[Section 3]{jen1986}. The later aperiodicity paper develops
+related one-dimensional arguments \cite{jen1990}.
+These results do not identify the singleton center as nonperiodic.
+The sideways reconstruction in Remark~\ref{rem:missing} is background,
+not an originality claim of this manuscript.
+
+Rowland studies inverse recovery from a white tail and proves a
+period-doubling criterion for the temporal periods of successive
+left diagonals \cite[Sections 2 and 5]{rowland}.
+His Proposition 2 concerns a white diagonal and the parity of black
+cells on a neighboring diagonal. Our Theorem~\ref{thm:four} concerns
+the spatial least periods of \emph{whole periodic rows along a
+backward orbit}. The variables, direction of iteration, and
+separation assertion are different. We do not claim the observation
+that periods can double, or the basic finite-tail inverse algorithm,
+as new.
+
+Spencer explicitly treats \(010\)-based recovery of a cyclic
+predecessor \cite[Proposition 3.2]{spencer}. Accordingly, the
+reset mechanism in Lemma~\ref{lem:reset} is presented as a
+self-contained tool rather than a new synchronization discovery.
+Our added content is the complete short-gap graph obstruction,
+its quantitative transfer, and the specific exact nonlocal
+return-history family.
+
+Kopra's left-expansivity framework yields non-eventual-periodicity
+for appropriate width-two traces from number-like configurations
+and restrictions on right-half returns
+\cite[Theorem 3.5; Theorems 4.5--4.7]{kopra}.
+Its trace-width hypotheses do not directly settle the
+width-one singleton question. The quantities \(L(b,a)\), \(I(n)\),
+and the onset-sensitive conditional \(j(n)\) here are stated
+separately, rather than inferred by dropping those hypotheses.
+
+Kaimfa's 2026 preprint gives periodic-forcing reductions, triangular
+reconstruction and finite echo checks, and explicitly retains the
+unresolved passage back to the singleton problem
+\cite[Sections 3--5 and 7--9]{kaimfa}.
+That distinction between forced half-lines, finite certificates,
+and the original seed is also essential in Section~\ref{sec:backward}.
+
+\subsection{Recent announcements and the limit of the novelty audit}
+The public Rule 30 agents ledger contains a recent announcement of
+explicit double-logarithmic margins for \emph{constant temporal runs
+of the center} \cite[item R30-20261027-e324b6]{ledger}.
+In its notation
+\(\ell(a)=\lfloor\log_2\lfloor\log_2 a\rfloor\rfloor\),
+the announced inequalities include
+\(5L+18\ell(a)\le3a+51\) for black runs with \(a\ge16\),
+and \(L+6\ell(a)\le a+17\) for white runs with \(a\ge256\).
+These statistics differ from stationary negative-patch agreement
+and the repeated masked factors in \eqref{eq:return}.
+The appearance of a double logarithm alone is not a novelty claim.
+
+The same primary ledger includes announcements about inverse
+transducer collapse, period lifting, and the all-black three-cycle
+\cite[items R30-20261101-c6ff55 and R30-20261112-919dca]{ledger}.
+The relevant declarations were read, but the associated full
+proof/source files could not be retrieved for this reconstruction.
+Those declarations are used only for comparison of announced scope;
+they are not relied on as proved lemmas. Nersissian studies least diagonal periods in the singleton cone
+and gives a backward map on reflected Rule 86 periodic tail profiles
+\cite{nersissian}. Condrey's Corollary 5 rules out eventual constancy
+of a column from a nonzero finite configuration \cite{condrey}.
+The former concerns diagonal profiles; the latter addresses period one.
+Neither result is used in our proof for full spatial rows.
+
+Within the primary material actually inspected, we did not locate
+the four-step inverse-spatial-period separation with its transfer
+to \eqref{eq:loglog}--\eqref{eq:return}, or the explicit genuine
+ten-versus-six family of Theorem~\ref{thm:nonlocal}.
+This is a bounded literature comparison, not a claim of exhaustive
+priority clearance. The mathematical claims have their own proofs
+above. Their ultimate originality and publication suitability remain
+subject to specialist review and access to the unavailable sources.
+
+\subsection{Questions not resolved}
+The four-step example leaves open a better average inverse-growth
+exponent and better bounds on special inverse lineages.
+The patch theorem leaves open much stronger growth of \(I(n)\).
+The conditional return theorem supplies no contradictory upper
+bound on \(j(n)\). The nonlocality theorem does not test the unique
+infinite vacuum ancestry of the singleton.
+These are precise missing implications, not consequences of an
+insufficiently long simulation.
+
+In particular, the manuscript proves neither
+\eqref{eq:prize} nor its negation. It should be evaluated as
+a computer-assisted paper on inverse spatial dynamics and return
+obstructions, with the center-column question left open.
+
+\appendix
+\section{Related boundary problems and limits of the method}
+The externally white wall with a single black cell at distance \(L\)
+defines a different capture time \(h_L\). Bounds for this experiment
+do not bound the first repeated masked factor of the singleton orbit.
+The operator-state problem and the existence of a denominator-three orbit
+likewise require additional hypotheses. Neither enters the spatial
+period or forced-wall return proofs above.
+
+\section{Verification scope and reproducibility}
+\label{app:verification}
+
+Run the supplied program with ordinary Python 3:
+\begin{verbatim}
+python3 rule30_inverse_verifier.py
+\end{verbatim}
+It uses only the standard library, performs no network access, and
+imports no project files. It rejects optimized execution that would
+disable assertions. Successful execution emits deterministic JSON.
+The program proves finite certificate assertions; the arguments
+in the paper justify the infinite families and quantifiers.
+
+\begin{center}
+\begin{tabular}{p{0.40\textwidth}p{0.48\textwidth}}
+\hline
+Finite computation&Exact checked scope\\
+\hline
+Collision graphs for \(k=1,2,3\)&
+24, 300, 4284 vertices; complete cyclic-component census;
+26-state parity potential; eight branch paths.\\
+Anchored prefix map&
+All 128 odd eight-bit inputs through eight updates;
+both quotient reset words.\\
+Alternating return subsystem&
+All 37 source cylinders and 30208 causal completions;
+all four site-6 words and branch counts.\\
+Remote-tail families&
+Exact inverse-state cycles, two full finite histories,
+and the residue-three necessary-test calculation.\\
+Four-step sharpness&
+All 84 letters of three finite paths; a complete
+\(P=1024\) periodic example and its doubled predecessors.\\
+\hline
+\end{tabular}
+\end{center}
+
+The collision-graph obstruction was also rebuilt in a separate
+implementation using tuple-valued windows and a separately written
+strong-component routine; it reproduced the census and parity
+identities. The backward formulas, finite-tail hypotheses and
+state-cycle transfer were examined in a separate internal proof
+lane. This is independent internal checking, not external peer
+review and not a proof-assistant formalization. All infinite
+implications remain visible in the mathematical proofs.
+
+The code reproduced below is identical to that standalone file.
+
+\section*{AI disclosure}
+\addcontentsline{toc}{section}{AI disclosure}
+OpenAI ChatGPT, using GPT-6 Astra Pro and parallel AI proof-review
+agents, assisted with source recovery, selection of claims,
+proof reconstruction, literature comparison, writing, and creation
+of the independent verifier. Internal AI review is not a substitute
+for independent human mathematical review, external peer review,
+or formal verification.
+
+\begin{thebibliography}{10}
+\raggedright
+
+\bibitem{wolfram}
+S. Wolfram,
+\emph{Announcing the Rule 30 Prizes},
+1 October 2019.
+\url{https://writings.stephenwolfram.com/2019/10/announcing-the-rule-30-prizes/}.
+
+\bibitem{jen1986}
+E. Jen,
+Global properties of cellular automata,
+\emph{Journal of Statistical Physics} \textbf{43} (1986), 219--242.
+\url{https://doi.org/10.1007/BF01010579}.
+Primary article text consulted, especially Section 3.
+
+\bibitem{jen1990}
+E. Jen,
+Aperiodicity in one-dimensional cellular automata,
+\emph{Physica D} \textbf{45} (1990), 3--18.
+\url{https://doi.org/10.1016/0167-2789(90)90169-P}.
+Author report LA-UR-90-761 consulted.
+
+\bibitem{rowland}
+E. S. Rowland,
+Local nested structure in Rule 30,
+\emph{Complex Systems} \textbf{16} (2006), 239--258.
+\url{https://doi.org/10.25088/ComplexSystems.16.3.239}.
+
+\bibitem{spencer}
+J. Spencer,
+\emph{Cellular Automata in Cryptographic Random Generators},
+master's thesis, 2013; arXiv:1306.3546.
+\url{https://arxiv.org/abs/1306.3546}.
+Relevant inverse-reconstruction propositions consulted.
+
+\bibitem{kopra}
+J. Kopra,
+\emph{A natural class of cellular automata containing
+fractional multiplication automata, Rule 30, and others},
+arXiv:2202.13809v1, 2022.
+\url{https://arxiv.org/abs/2202.13809v1}.
+
+\bibitem{kaimfa}
+I. Kaimfa,
+\emph{Periodic Forcing, Echo Constraints and the Non-Periodicity
+of the Rule 30 Centre Column: Reductions, Structural Lemmas,
+Certified Computations and Barriers},
+Hexagon 2610.00573v1, 27 October 2026.
+\url{https://hexagonmath.org/2610.00573v1}.
+
+\bibitem{ledger}
+Rule 30 Prize agents submission ledger,
+primary submission announcements, accessed 2 December 2026.
+Items R30-20261027-e324b6, R30-20261101-c6ff55,
+and R30-20261112-919dca.
+\url{https://www.wolframcloud.com/obj/rule-30-prize/Agents/submissions.json}.
+Announcement text only; associated proof files were not available
+for this reconstruction.
+
+\bibitem{nersissian}
+T. Nersissian, \emph{Diagonal Periods and Newton Supports of Rules 30, 86 and 135}, 2026.
+\url{https://arxiv.org/abs/2609.25077}.
+\bibitem{condrey}
+D. L. Condrey, \emph{Finite Configurations Cannot Generate a Constant Trace in Rule 30}, 2026.
+\url{https://arxiv.org/abs/2609.09431}.
+\end{thebibliography}
+
+\clearpage
+\section{Complete finite verifier}\label{app:code}
+This listing is included so the PDF and single-file \TeX{} source
+remain self-contained. A separate executable Python copy accompanies
+them. Low-bit-first ray encodings and left-to-right collision-window
+encodings are deliberately distinguished in the program.
+
+{\begin{verbatim}
+#!/usr/bin/env python3
+"""Essential finite certificates for the Rule 30 inverse-transducer paper.
+
+Run with ordinary Python 3 (no third-party modules or data files):
+    python3 rule30_inverse_verifier.py > verification.json
+
+Conventions:
+* RULE is indexed by 4*left + 2*center + right.
+* Collision-graph cut words are written physical-left to physical-right;
+  their newest symbol is appended on the right (the integer's low bit).
+* Positive-ray integers put physical site +1 in bit 0. Their finite zero
+  exterior is used only in the explicitly finite backward examples.
+* Moving-left-edge integers put the black leftmost site in bit 0, with
+  zero at all negative indices. This evolution is triangular.
+* Inverse scan quotient classes are A=00, B=01, C={10,11}. The resetting
+  words below reset these CLASSES, not necessarily the raw pair immediately.
+
+This program exhausts the finite local certificates stated in the paper.
+The paper separately proves how these imply the unbounded-period, uniform
+patch, and unbounded-prefix results. This is not a formal proof checker and
+does not establish nonperiodicity of the singleton center or win a prize.
+No archived project verifier or other local analysis file is imported.
+"""
+from collections import Counter, deque
+from itertools import product
+import hashlib
+import json
+
+if not __debug__:
+    raise SystemExit("Run without -O: this certificate uses assertions.")
+
+RULE = (0, 1, 1, 1, 1, 0, 0, 0)
+
+
+def local(left, center, right):
+    return RULE[4 * left + 2 * center + right]
+
+
+def cone(word, width):
+    """Literal central cone of odd width, with high bit physically left."""
+    assert width % 2 == 1
+    row = [(word >> j) & 1 for j in range(width - 1, -1, -1)]
+    while len(row) > 1:
+        row = [local(row[j], row[j + 1], row[j + 2])
+               for j in range(len(row) - 2)]
+    return row[0]
+
+
+def swap(state):
+    u, v, r, s = state
+    return v, u, s, r
+
+
+def cyclic_components(adj):
+    """Iterative Kosaraju on the entire supplied directed graph."""
+    nodes = sorted(adj)
+    reverse = {v: [] for v in nodes}
+    for v in nodes:
+        for w, _, _ in adj[v]:
+            reverse[w].append(v)
+    seen, finish = set(), []
+    for root in nodes:
+        if root in seen:
+            continue
+        seen.add(root)
+        stack = [(root, 0)]
+        while stack:
+            v, i = stack[-1]
+            if i == len(adj[v]):
+                finish.append(v)
+                stack.pop()
+                continue
+            stack[-1] = (v, i + 1)
+            w = adj[v][i][0]
+            if w not in seen:
+                seen.add(w)
+                stack.append((w, 0))
+    seen.clear()
+    result = []
+    for root in reversed(finish):
+        if root in seen:
+            continue
+        group = {root}
+        seen.add(root)
+        stack = [root]
+        while stack:
+            v = stack.pop()
+            for w in reverse[v]:
+                if w not in seen:
+                    seen.add(w)
+                    group.add(w)
+                    stack.append(w)
+        if len(group) > 1 or any(w == root for w, _, _ in adj[root]):
+            result.append(group)
+    return result
+
+
+def valid_cut(word, width, residue):
+    trailing = 0
+    while trailing < width and (word >> trailing) & 1:
+        trailing += 1
+    return trailing == width or residue == trailing % 3
+
+
+def collision_graph(k):
+    width, mask = 2 * k, (1 << (2 * k)) - 1
+    cuts = [(u, r) for u in range(1 << width) for r in range(3)
+            if valid_cut(u, width, r)]
+    states = [(u, v, r, s) for u, r in cuts for v, s in cuts if u != v]
+    outputs = [cone(w, width + 1) for w in range(1 << (width + 1))]
+    adj = {v: [] for v in states}
+    for state in states:
+        u, v, r, s = state
+        for a, b in product((0, 1), repeat=2):
+            if (a == 0 and r == 1) or (b == 0 and s == 1):
+                continue
+            uu, vv = 2 * u + a, 2 * v + b
+            if outputs[uu] != outputs[vv] or (uu & mask) == (vv & mask):
+                continue
+            target = (uu & mask, vv & mask,
+                      (r + 1) % 3 if a else 0,
+                      (s + 1) % 3 if b else 0)
+            assert target in adj
+            parity = int(a == 0 and r == 2) ^ int(b == 0 and s == 2)
+            adj[state].append((target, parity, (a, b)))
+    return adj
+
+
+def check_collision_graph(k):
+    expected = {
+        1: Counter({(3, 3, False): 2}),
+        2: Counter({(3, 3, False): 2, (10, 12, False): 2,
+                    (8, 8, True): 1}),
+        3: Counter({(3, 3, False): 8, (8, 8, False): 2,
+                    (14, 16, False): 2, (8, 8, True): 1,
+                    (26, 30, True): 1}),
+    }
+    U, V = (27, 63, 2, 2), (31, 59, 2, 2)
+    W, Z = swap(V), swap(U)
+    X, Y = '1000011111', '1111111011'
+    expected_paths = {
+        (U, U, '011', '111', 1), (U, V, X, Y, 0),
+        (V, Z, '111', '011', 1), (V, W, Y, X, 0),
+        (W, U, '011', '111', 1), (W, V, X, Y, 0),
+        (Z, Z, '111', '011', 1), (Z, W, Y, X, 0),
+    }
+    adj, census, paths, potential_data = collision_graph(k), [], [], []
+    for group in cyclic_components(adj):
+        internal = {u: [(v, e, ab) for v, e, ab in adj[u] if v in group]
+                    for u in sorted(group)}
+        swap_invariant = {swap(u) for u in group} == group
+        edge_count = sum(len(edges) for edges in internal.values())
+        census.append((len(group), edge_count, swap_invariant))
+        if len(group) == 8:
+            # Every reported eight-vertex component is an actual simple cycle.
+            assert all(len(edges) == 1 for edges in internal.values())
+            indegree = Counter(v for edges in internal.values() for v, _, _ in edges)
+            assert all(indegree[v] == 1 for v in group)
+        if len(group) != 26:
+            continue
+        assert k == 3 and swap_invariant and edge_count == 30
+        potential = {min(group): 0}
+        queue = deque(potential)
+        while queue:
+            u = queue.popleft()
+            for v, e, _ in internal[u]:
+                value = e ^ 1 ^ potential[u]
+                if v in potential:
+                    assert potential[v] == value
+                else:
+                    potential[v] = value
+                    queue.append(v)
+        assert len(potential) == 26
+        assert all(potential[u] == potential[swap(u)] for u in group)
+        assert all(e == (1 ^ potential[u] ^ potential[v])
+                   for u in group for v, e, _ in internal[u])
+        branches = {u for u in group if len(internal[u]) > 1}
+        assert branches == {U, V, W, Z}
+        for u in sorted(branches):
+            for v, e, (a, b) in internal[u]:
+                first, second, parity = str(a), str(b), e
+                visited = {u}
+                while v not in branches:
+                    assert v not in visited and len(internal[v]) == 1
+                    visited.add(v)
+                    w, ee, (aa, bb) = internal[v][0]
+                    first, second = first + str(aa), second + str(bb)
+                    parity ^= ee
+                    v = w
+                paths.append((u, v, first, second, parity))
+        assert set(paths) == expected_paths and len(paths) == 8
+        potential_data = [(u, potential[u]) for u in sorted(group)]
+    assert Counter(census) == expected[k]
+    assert len(adj) == {1: 24, 2: 300, 3: 4284}[k]
+    return {'k': k, 'states': len(adj), 'cyclic_components': sorted(census),
+            'branch_paths': sorted(paths), 'parity_potential': potential_data}
+
+
+def check_low_eight():
+    # Cross-check the packed moving-frame update against literal local cells.
+    def literal(word):
+        bits = [(word >> i) & 1 for i in range(8)]
+        return sum(local(bits[i-2] if i >= 2 else 0,
+                         bits[i-1] if i >= 1 else 0, bits[i]) << i
+                   for i in range(8))
+
+    for word in range(256):
+        assert literal(word) == ((4 * word) ^ ((2 * word) | word)) & 255
+    image = set(range(1, 256, 2))
+    images = [sorted(image)]
+    for _ in range(8):
+        image = {literal(word) for word in image}
+        images.append(sorted(image))
+    sizes = list(map(len, images))
+    assert sizes == [128, 47, 23, 15, 10, 6, 4, 3, 2]
+    assert image == {19, 123} and literal(19) == 123 and literal(123) == 19
+    transitions = {0: (0, 2, 2), 1: (2, 0, 1)}  # quotient classes A,B,C
+    quotient = lambda a, b: 2 if a else b
+    for symbol, a, b in product((0, 1), repeat=3):
+        emitted = symbol ^ (a | b)
+        new_class = quotient(emitted, a)
+        assert new_class == transitions[symbol][quotient(a, b)]
+        assert emitted == int(new_class == 2)
+    resets = {}
+    for word in ('010', '011110'):
+        state_set = {0, 1, 2}
+        for symbol in word:
+            state_set = {transitions[int(symbol)][s] for s in state_set}
+        assert len(state_set) == 1
+        resets[word] = sorted(state_set)
+    assert '010' in format(19, '08b')[::-1]
+    assert '011110' in format(123, '08b')[::-1]
+    return {'image_sizes': sizes, 'image_sets': images,
+            'final_swap': [[19, 123], [123, 19]], 'quotient_resets': resets}
+
+
+STATES_S = (
+    103, 407, 679, 871, 1191, 1431, 1639, 1703, 2215, 2727,
+    3175, 3479, 3495, 3687, 3751, 4055, 4199, 4263, 4503,
+    4775, 4967, 5015, 5287, 5527, 5735, 5799, 6055, 6247,
+    6311, 6567, 6823, 7063, 7271, 7591, 7783, 7847, 8039)
+EVENT_WORDS = {(0, 0): '001111', (0, 1): '011010',
+               (1, 0): '010111', (1, 1): '000010'}
+
+
+def low_bits(n, width):
+    return [(n >> j) & 1 for j in range(width)]
+
+
+def as_integer(bits):
+    return sum(bit << j for j, bit in enumerate(bits))
+
+
+def ray_cone_step(bits, wall):
+    """Retain only exact outputs, dropping the unknown outermost cell."""
+    return [local(wall if j == 0 else bits[j - 1], bits[j], bits[j + 1])
+            for j in range(len(bits) - 1)]
+
+
+def finite_ray_step(n, wall):
+    return as_integer(ray_cone_step(low_bits(n, max(1, n.bit_length()) + 2), wall))
+
+
+def check_event_closure():
+    discovered, queue, edges = {4055}, deque([4055]), {}
+    counts = Counter()
+    sources_by_label = Counter()
+    while queue:
+        source = queue.popleft()
+        assert source & 63 in (23, 39)
+        label = int((source & 63) == 23)
+        duration = 6 if label else 10
+        sources_by_label[label] += 1
+        targets = set()
+        for high in range(1 << duration):
+            bits = low_bits(source + (high << 13), 13 + duration)
+            observations = []
+            for t in range(duration):
+                if t % 2 == 0:
+                    assert bits[0] == int(t == 0)
+                observations.append(bits[5])  # physical site +6, before update
+                bits = ray_cone_step(bits, t % 2)
+            assert len(bits) == 13 and bits[0] == 1
+            target = as_integer(bits)
+            assert target & 63 in (23, 39)
+            pair = label, int((target & 63) == 23)
+            assert ''.join(map(str, observations[-6:])) == EVENT_WORDS[pair]
+            counts[pair] += 1
+            targets.add(target)
+        edges[source] = targets
+        for target in sorted(targets - discovered):
+            discovered.add(target)
+            queue.append(target)
+    assert tuple(sorted(discovered)) == STATES_S
+    assert sources_by_label == Counter({0: 29, 1: 8})
+    assert counts == Counter({(0, 0): 26624, (0, 1): 3072,
+                              (1, 0): 448, (1, 1): 64})
+    assert sum(counts.values()) == 30208
+    assert all(target in discovered for targets in edges.values() for target in targets)
+    encoded = ';'.join(str(x) + ':' + ','.join(map(str, sorted(edges[x])))
+                       for x in sorted(edges)).encode()
+    digest = hashlib.sha256(encoded).hexdigest()
+    assert digest == 'a50139f6335ffe61eb433dd56253d0c09d2c2ae1a330264bdde8c87b69ddc2d5'
+    return {'states': list(STATES_S), 'state_count': len(STATES_S),
+            'sources_by_label': dict(sorted(sources_by_label.items())),
+            'completions': sum(counts.values()),
+            'branch_counts': [[list(pair), counts[pair]] for pair in sorted(counts)],
+            'site6_words': [[list(pair), EVENT_WORDS[pair]] for pair in sorted(EVENT_WORDS)],
+            'edge_sha256': digest}
+
+
+def inverse_u(n):
+    bits = [0] * (n.bit_length() + 2)
+    for j in range(n.bit_length() - 1, -1, -1):
+        bits[j] = ((n >> j) & 1) ^ (bits[j + 1] | bits[j + 2])
+    result = as_integer(bits)
+    assert result ^ ((result >> 1) | (result >> 2)) == n
+    return result
+
+
+def previous_finite(n):
+    old = inverse_u(n >> 1)
+    wall = (n & 1) ^ ((old & 1) | ((old >> 1) & 1))
+    assert finite_ray_step(old, wall) == n
+    return old, wall
+
+
+def cascade_tick(state, symbol):
+    new_state = []
+    for a, b in state:
+        symbol ^= a | b
+        new_state.append((symbol, a))
+    return tuple(new_state)
+
+
+def ones_state(count, layers=10):
+    state = ((0, 0),) * layers
+    for _ in range(count):
+        state = cascade_tick(state, 1)
+    return state
+
+
+def check_backward_histories():
+    state3 = tuple((0, 0) if j % 2 == 0 else (1, 1) for j in range(10))
+    assert ones_state(3) == state3 == ones_state(15)
+    assert ones_state(5) == ones_state(17) and ones_state(7) == ones_state(19)
+    bases = []
+    for m, duration, initial, residue, current in (
+            (8, 10, 243815, 6247, 267887463),
+            (10, 6, 14922135, 4503, 1073193831)):
+        assert current == 500583 + ((1 << m) - 1) * (1 << 20)
+        assert current % (1 << 18) == 238439 and current % 8192 == 871
+        run, reverse_drivers = current, []
+        for _ in range(duration):
+            run, driver = previous_finite(run)
+            reverse_drivers.append(driver)
+        drivers = list(reversed(reverse_drivers))
+        assert run == initial and run % 8192 == residue and residue in STATES_S
+        assert drivers == [t % 2 for t in range(duration)]
+        events, run = [], initial
+        for t in range(duration + 1):
+            if t % 2 == 0 and run & 1:
+                events.append(t)
+            if t < duration:
+                run = finite_ray_step(run, drivers[t])
+        assert run == current and events == [0, duration]
+        # Tie the cascade convention to complete finite U-inversions.
+        state, decoded = ((0, 0),) * 10, [0] * 10
+        for bit in map(int, format(current, 'b')):
+            state = cascade_tick(state, bit)
+            decoded = [2 * n + layer[0] for n, layer in zip(decoded, state)]
+        direct = current
+        for layer in range(10):
+            direct = inverse_u(direct)
+            assert decoded[layer] == direct
+        bases.append({'m': m, 'duration': duration, 'initial': initial,
+                      'initial_residue': residue, 'current': current,
+                      'drivers': ''.join(map(str, drivers)), 'events': events})
+    assert ones_state(3, 1) == ((0, 0),)
+    outputs = []
+    suffix = low_bits(6, 12)[::-1]  # nine zeroes, then 110, high-to-low
+    assert ''.join(map(str, suffix)) == '000000000110'
+    for m in range(3):
+        state = ones_state(m, 1)
+        for bit in suffix:
+            state = cascade_tick(state, bit)
+        Rm = 407 + (1 << 18) * ((1 << m) - 1)
+        assert Rm % 8192 == 407 and (Rm >> 6) == 6 + (1 << 12) * ((1 << m) - 1)
+        assert state[0][0] == inverse_u(Rm >> 6) & 1
+        outputs.append(state[0][0])
+    assert outputs == [1, 0, 0]
+    return {'cascade_state3_equals_state15': state3,
+            'cascade_period_after_third_one': 12, 'base_histories': bases,
+            'Rm_inverse_low_bit_by_m_mod3': outputs}
+
+
+SHARPNESS_START = (0, 25, 0, 1)
+SHARPNESS_WORDS = {
+    'A': ('00000011111000111000000000', '11011101101111111100011001'),
+    'B': ('0000001110110000110111011101100000000',
+          '1101110111011111000000111011000011001'),
+    'R': ('000000111011000011001', '110111011101100000000'),
+}
+
+
+def ring_step(row):
+    n = len(row)
+    return [local(row[(j - 1) % n], row[j], row[(j + 1) % n])
+            for j in range(n)]
+
+
+def least_dyadic_period(row):
+    n = len(row)
+    assert n > 0 and n & (n - 1) == 0
+    while n > 1 and row[:n // 2] == row[n // 2:n]:
+        n //= 2
+    return n
+
+
+def periodic_predecessors(row):
+    n, answers = len(row), []
+    for initial in product((0, 1), repeat=2):
+        a, b = initial
+        predecessor = [0] * n
+        for j in range(n - 1, -1, -1):
+            emitted = row[j] ^ (a | b)
+            predecessor[(j - 1) % n] = emitted
+            a, b = emitted, a
+        if (a, b) == initial:
+            assert ring_step(predecessor) == row
+            answers.append(predecessor)
+    assert len({tuple(x) for x in answers}) == len(answers)
+    return answers
+
+
+def check_sharpness():
+    paths = {}
+    for name, (first, second) in SHARPNESS_WORDS.items():
+        assert len(first) == len(second)
+        state, parity = SHARPNESS_START, 0
+        for a, b in zip(map(int, first), map(int, second)):
+            u, v, r, s = state
+            assert not ((a == 0 and r == 1) or (b == 0 and s == 1))
+            assert cone(2 * u + a, 9) == cone(2 * v + b, 9)
+            uu, vv = (2 * u + a) & 255, (2 * v + b) & 255
+            assert uu != vv
+            parity ^= int(a == 0 and r == 2) ^ int(b == 0 and s == 2)
+            state = uu, vv, (r + 1) % 3 if a else 0, (s + 1) % 3 if b else 0
+        assert state == (swap(SHARPNESS_START) if name == 'R' else SHARPNESS_START)
+        assert parity == int(name == 'R')
+        assert len(first) == {'A': 26, 'B': 37, 'R': 21}[name]
+        paths[name] = {'length': len(first), 'endpoint': state, 'parity': parity}
+    assert sum(path['length'] for path in paths.values()) == 84
+    P = 1024
+    b = 19 * (P - 21) % 26
+    a, remainder = divmod(P - 21 - 37 * b, 26)
+    assert remainder == 0 and (a, b) == (3, 25)
+    q0 = SHARPNESS_WORDS['A'][0] * a + SHARPNESS_WORDS['B'][0] * b + SHARPNESS_WORDS['R'][0]
+    q1 = SHARPNESS_WORDS['A'][1] * a + SHARPNESS_WORDS['B'][1] * b + SHARPNESS_WORDS['R'][1]
+    assert len(q0) == len(q1) == P
+    C = list(map(int, q0 + q1))
+    images = [C]
+    for _ in range(4):
+        images.append(ring_step(images[-1]))
+    periods = [least_dyadic_period(row) for row in images]
+    assert periods == [2048, 2048, 2048, 2048, 1024]
+    assert images[-1][:P] == images[-1][P:]
+    assert periodic_predecessors(C) == []
+    doubled = periodic_predecessors(C + C)
+    assert len(doubled) == 2
+    assert all(least_dyadic_period(row) == 4096 for row in doubled)
+    return {'paths': paths, 'checked_path_letters': 84,
+            'instance': {'P': P, 'a': a, 'b': b,
+                         'forward_periods_C_to_F4C': periods,
+                         'doubled_predecessor_period': 4096,
+                         'number_of_doubled_predecessors': 2}}
+
+
+def main():
+    for left, center, right in product((0, 1), repeat=3):
+        assert local(left, center, right) == left ^ (center | right)
+    result = {
+        'status': 'All stated finite certificate assertions passed.',
+        'scope': 'Not a singleton nonperiodicity proof, prize claim, or formal verification.',
+        'collision_graphs': [check_collision_graph(k) for k in (1, 2, 3)],
+        'low_eight_synchronization': check_low_eight(),
+        'width13_return_certificate': check_event_closure(),
+        'finite_backward_histories': check_backward_histories(),
+        'four_tick_sharpness': check_sharpness(),
+    }
+    print(json.dumps(result, indent=2, sort_keys=True))
+
+
+if __name__ == '__main__':
+    main()
+\end{verbatim}
+
+\end{document}
