@@ -1,7 +1,9 @@
 # Rule 30
 
-**Inverse spatial periods and nonlocal return decisions in Rule 30.** In periodic backward chains, successive doublings of the spatial period are at least four steps apart once the earlier base period is even and exceeds four. An explicit family attains that spacing. The paper derives bounds on repeated spatial patches and constructs forced-wall histories whose preceding return lengths differ despite arbitrarily long matching prefixes. The singleton center-column question remains open in this work.
+**Inverse spatial periods, nonlocal returns, and white-wall capture in Rule 30.** Successive doublings of the spatial period are separated by at least four steps once the earlier base period is even and exceeds four. The paper gives sharp examples for one gap, bounds on repeated spatial patches, nonlocal finite return histories and capture-time bounds for a single cell near an imposed white wall. [PDF](rule30_inverse_returns.pdf) · [LaTeX](rule30_inverse_returns.tex) · [Inverse verifier](rule30_inverse_verifier.py) · [Capture verifier](rule30_capture_verifier.py).
 
-[Read the paper](rule30_inverse_returns.pdf) · [LaTeX source](rule30_inverse_returns.tex) · [Python verifier](rule30_inverse_verifier.py)
+**Infinite-state coding operators for Rule 30.** The paper proves that two explicit transformations of binary observations require infinitely many states. Separate orbit implications for two selected outputs remain conditional. [PDF](rule30_infinite_state_operators.pdf) · [LaTeX](rule30_infinite_state_operators.tex) · [Finite pinning checks](rule30_operator_pinning_verifier.py).
 
-The verifier uses the Python 3 standard library. Run `python3 rule30_inverse_verifier.py` to check the finite graphs, return histories and sharpness certificates used in the proofs.
+**Certified reset grammars and periodic-center exclusions for Rule 30.** Exact causal checks and symbolic arguments exclude specified families of eventual center sequences. The singleton center-column prize problem remains open. [PDF](rule30_reset_certificates.pdf) · [LaTeX](rule30_reset_certificates.tex) · [Reset verifier](rule30_reset_verifier.py).
+
+The four verifiers use Python 3 and the standard library. The papers explain how their finite assertions enter the proofs.

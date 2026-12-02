@@ -1,0 +1,1315 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Infinite-state coding operators for Rule 30},
+ pdfauthor={admin@cosmosgeek.org; b321014@iiit-bh.ac.in}}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N_0}
+\newcommand{\E}{\mathcal E}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\bit}{\operatorname{bit}}
+\newcommand{\sect}[2]{{#1}|_{#2}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\FS}{\operatorname{FS}}
+\newcommand{\degbit}{\operatorname{deg}}
+\title{Infinite-state coding operators for Rule 30}
+\author{\texttt{admin@cosmosgeek.org}\\\texttt{b321014@iiit-bh.ac.in}}
+\date{2 December 2026\\\small Working paper}
+
+\setlength{\emergencystretch}{4em}
+\renewcommand{\labelitemi}{\ensuremath{\bullet}}
+\renewcommand{\ttdefault}{\rmdefault}
+\ifdefined\XeTeXversion
+  \suppressfontnotfounderror=1
+  \font\listfont="Menlo" at 7.8pt
+  \ifx\listfont\nullfont\font\listfont="Latin Modern Mono" at 7.8pt\fi
+  \suppressfontnotfounderror=0
+  \ifx\listfont\nullfont\else
+    \makeatletter\def\verbatim@font{\listfont}\makeatother
+  \fi
+\fi
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study two changes of binary coding associated with Rule 30.  The first
+clears the initial center observation while preserving every later center
+observation; its normalized odd branch is a binary-tree automorphism
+$\gamma$.  The second is $F=Q^{-1}K$, where $K$ is the center observer for
+an initially empty positive half-line and $Q$ is the full parity itinerary
+of the zero-wall left-half evolution.  We prove that neither $\gamma$ nor
+$F$ is realizable by a finite Mealy transducer.  For $\gamma$, an explicit
+infinite chain of sections would, if two sections coincided, conjugate
+two automorphisms whose first moved levels differ by two.  For $F$, its
+sections along the all-zero input are distinct conjugates, separated by
+an exact rational marker.  The center-code root toggle is consequently
+infinite-state, whereas the corresponding parity-code toggle is a
+finite-state conjugate of a one-bit flip.  We also prove exact
+equivalences between eventual all-input response coalescence of two
+specified finite-row pairs under a white boundary and finite orbits of
+two specified denominator-three rays.  The main state proofs are
+symbolic and apply to complete binary rays.  They do not determine the selected
+singleton outputs of these operators and do not resolve eventual
+periodicity of the singleton center column.
+\end{abstract}
+
+\tableofcontents
+
+\section{Rule, seed, and scope}
+
+Throughout, Rule 30 means
+\begin{equation}
+ x_{t+1}(j)=x_t(j-1)\oplus\bigl(x_t(j)\lor x_t(j+1)\bigr),
+ \qquad j\in\Z,\quad t\in\N.
+ \label{eq:rule}
+\end{equation}
+Here $\oplus$ is exclusive OR and $\lor$ is Boolean OR.  The distinguished
+singleton is
+\begin{equation}
+ x_0(j)=\begin{cases}1,&j=0,\\0,&j\ne0,\end{cases}
+ \qquad c(t)=x_t(0).
+ \label{eq:seed}
+\end{equation}
+Its center-column eventual-periodicity question asks whether
+\begin{equation}
+ \forall T\ge0\ \forall p\ge1\ \exists t\ge T:
+ c(t+p)\ne c(t).
+ \label{eq:prize}
+\end{equation}
+This paper does not prove \eqref{eq:prize} or an eventual period.  Its
+conclusions concern the number of states required to implement particular
+\emph{operators on all binary inputs}.  An infinite-state operator can
+have a constant output at a specified input; examples occur within the
+proofs below.
+
+We identify the one-sided binary rays with the 2-adic integers $\Z_2$,
+read from the least significant bit outward.  The ordinary integers
+$\Z\subset\Z_2$ are precisely the eventually constant rays.  The
+nonnegative ordinary integers $\N$ have an eventual zero tail.  All
+bitwise operations below act on the entire ray.  A right shift means
+$A\mathbin{\gg}1=(A-\bit_0 A)/2$, also for negative ordinary integers.
+An equality of operators always means equality at every input and every
+bit, unless a modulus is displayed.
+
+The two main conclusions are Theorems~\ref{thm:gamma} and
+\ref{thm:F}.  Their source is the complete saved research master,
+especially sections 114--115 \cite{Master}.  Appendix~\ref{app:selection}
+records the treatment of the later material and its corrections.
+
+\section{The spatial automaton and the two observers}
+
+\subsection{A triangular spatial map}
+
+Define
+\begin{equation}
+ a(A)=\Phi(A)=A\oplus\bigl((2A)\lor(4A)\bigr),
+ \qquad
+ G(A)=(A\mathbin{\gg}1)\oplus\bigl(A\lor2A\bigr).
+ \label{eq:maps}
+\end{equation}
+Writing $A_i=\bit_i A$ and taking $A_{-1}=A_{-2}=0$, the $i$th
+output bit of $a$ is
+\begin{equation}
+ A_i\oplus(A_{i-1}\lor A_{i-2}).
+ \label{eq:triangular}
+\end{equation}
+Thus each new input bit can be recovered after the lower ones have been
+recovered.  The map $a$ is a bijective binary-prefix isometry.  It fixes
+bit zero, commutes with multiplication by two, and satisfies
+\begin{equation}
+ a(A)=\bit_0 A+2G(A).
+ \label{eq:aG}
+\end{equation}
+The map $G$ is not a binary-tree automorphism; it will be conjugate to
+deletion of a bit.
+
+For a finite nonzero $A$, let $\degbit A$ be its highest black-bit
+index.  The highest black bit of $a(A)$ is at $\degbit A+2$, because
+the contribution from $4A$ cannot be cancelled by $A$.  Similarly,
+\begin{equation}
+ \degbit a(A)=\degbit A+2,
+ \qquad \degbit G(A)=\degbit A+1.
+ \label{eq:degree}
+\end{equation}
+In particular $a$ has infinite order.
+
+\subsection{Sections and composition conventions}
+
+A binary-prefix isometry is an automorphism of the rooted binary tree.
+For such a map $f$, its root permutation $\pi_f$ and sections $f_0,f_1$
+are defined by
+\begin{equation}
+ f(i+2Z)=\pi_f(i)+2f_i(Z),\qquad i\in\bits.
+ \label{eq:section-def}
+\end{equation}
+We write $f=(f_0,f_1)\pi_f$.  Composition is left after right:
+$fg$ means first apply $g$, then $f$.  For a finite word $w$, always
+read low bit first, the section rules are
+\begin{equation}
+ \sect{(fg)}{w}=\sect f{g(w)}\sect g w,
+ \qquad
+ \sect{(f^{-1})}{w}=\bigl(\sect f{f^{-1}(w)}\bigr)^{-1}.
+ \label{eq:section-product}
+\end{equation}
+
+Let $\rho(A)=A\oplus1$ be the first-bit toggle.  In wreath notation a
+postfix $\rho$ denotes its root transposition.  Put
+\begin{equation}
+ b=\rho a,
+ \qquad
+ \chi(A)=a(A)\oplus\bigl(3-2\bit_0 A\bigr).
+ \label{eq:bc-def}
+\end{equation}
+The three complete recursions are
+\begin{equation}
+ a=(a,\chi),\qquad
+ b=(a,\chi)\rho,\qquad
+ \chi=(b,\chi)\rho.
+ \label{eq:abc-recursion}
+\end{equation}
+For example, substituting $A=1+2Z$ into
+\eqref{eq:triangular} gives $a(1+2Z)=1+2\chi(Z)$.
+Substitution into \eqref{eq:bc-def} then gives the two sections of
+$\chi$.  These computations use the displayed local formula and hence
+hold at every depth.  They are not identifications inferred from a
+finite prefix.
+
+A tree automorphism is \emph{finite-state} if the set of all its
+sections at finite words is finite.  This is equivalent to realization
+by an invertible synchronous binary Mealy transducer: a state is a
+section, reading one input bit emits one output bit and moves to the
+appropriate next section.  Conversely the states of any such finite
+transducer contain all reachable sections.  Finite-state
+automorphisms are closed under composition and inversion: the section
+rules use pairs of states for a composition and inverses of states for
+an inverse.  Consequently every element of
+\begin{equation}
+ \mathcal G=\langle a,b,\chi\rangle
+ \label{eq:group}
+\end{equation}
+is finite-state.
+
+\subsection{Center and zero-wall parity codings}
+
+For $A\in\Z_2$, initialize \eqref{eq:rule} by
+\begin{equation}
+ x_0(-j)=\bit_j A\quad(j\ge0),\qquad x_0(j)=0\quad(j\ge1).
+ \label{eq:half-row}
+\end{equation}
+In the moving right-edge coordinates, bit $i$ of $a^t(A)$ is the cell
+at physical site $t-i$.  Therefore its complete center observation is
+\begin{equation}
+ K(A)_t=\bit_t(a^t(A)),\qquad t\ge0.
+ \label{eq:K}
+\end{equation}
+In particular $K(1)$ is the exact temporal word $c$ in
+\eqref{eq:seed}.  Define the full zero-wall parity coding by
+\begin{equation}
+ Q(A)_t=\bit_0(G^t(A)),\qquad t\ge0.
+ \label{eq:Q}
+\end{equation}
+No time indices are omitted from this coding.
+
+\begin{lemma}\label{lem:isometries}
+Both $K$ and $Q$ are bijective binary-prefix isometries and preserve
+their first input bit.  If $\sigma$ deletes temporal bit zero, then
+\begin{equation}
+ QG=\sigma Q.
+ \label{eq:Q-conjugacy}
+\end{equation}
+Their even sections are
+\begin{equation}
+ K_0=Ka,\qquad Q_0=Qa.
+ \label{eq:even-sections}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By triangularity, bit $t$ of $a^t(A)$ is $A_t$ plus a Boolean function
+of $A_0,\ldots,A_{t-1}$, with addition modulo two.  This proves the
+same statement for the $t$th output of $K$.  For $Q$, the $i$th
+output bit of $G$ is
+$A_{i+1}\oplus(A_i\lor A_{i-1})$.  Repeated substitution shows that
+bit zero of $G^t(A)$ is $A_t$ plus a function of the lower initial
+bits: the unique fastest path carries $A_t$ with coefficient one.
+Thus each prescribed next output bit of either observer determines
+exactly one next input bit.  Recursive recovery at every depth proves
+both bijectivity and preservation of first-difference depth.
+Equation~\eqref{eq:Q-conjugacy} follows directly from the definition.
+
+Since $a$ commutes with multiplication by two,
+$K(2Z)=2K(aZ)$.  Also $G(2Z)=aZ$, so
+$Q(2Z)=2Q(aZ)$.  These are exactly
+\eqref{eq:even-sections}.
+\end{proof}
+
+\begin{remark}
+The individual observer $K$ is already infinite-state:
+$\sect K{0^m}=Ka^m$ for every $m\ge0$, and these sections are
+distinct because $a$ has infinite order.  The same argument applies
+to $Q$.  This fact alone says nothing about whether $Q^{-1}K$ is
+finite-state: cancellation in a composition must be addressed by a
+separate proof.
+\end{remark}
+
+\section{Exact root clearing and its canonical branch}
+
+Write $S(W)=2W$ for prepending one temporal zero.  Define
+\begin{equation}
+ \tau=K^{-1}\sigma K,\qquad
+ H=K^{-1}\rho K,\qquad
+ B=K^{-1}S\sigma K.
+ \label{eq:root-operators}
+\end{equation}
+Thus $H$ toggles just the first center observation; $B$ clears it.
+The map $B$ is a retraction onto the even input rays.  It equals the
+identity on even inputs and equals $H$ on odd inputs.  The map $\tau$
+is conjugate to temporal deletion and is two-to-one.  We will use its
+\emph{normalized odd branch}, the automorphism
+$Z\mapsto\tau(1+2Z)$, rather than describe $\tau$ itself as a tree
+automorphism.
+
+For any tree automorphism $f$, let
+$\kappa_f(Z)_t=\bit_t(f^t(Z))$.  The same triangular argument as for
+$K$ proves that $\kappa_f$ is a prefix isometry.  The recursion for
+$a$ yields
+\begin{equation}
+ a^t(1+2Z)=1+2\chi^t(Z),\qquad
+ K(1+2Z)=1+2\kappa_\chi(\chi Z).
+ \label{eq:odd-K}
+\end{equation}
+Define the canonical root-clearing automorphism
+\begin{equation}
+ \gamma=a^{-1}K^{-1}\kappa_\chi\chi.
+ \label{eq:gamma-def}
+\end{equation}
+
+\begin{lemma}\label{lem:gamma-identities}
+The following identities hold on all binary rays:
+\begin{align}
+ B(1+2Z)&=2\gamma(Z),&
+ \tau(1+2Z)&=a\gamma(Z),\label{eq:B-tau-gamma}\\
+ K&=(Ka,Ka\gamma),&
+ H&=(\gamma^{-1},\gamma)\rho.\label{eq:KH-gamma}
+\end{align}
+Moreover
+\begin{equation}
+ \gamma(Z)\equiv Z\oplus1\pmod4.
+ \label{eq:gamma-low}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Equations~\eqref{eq:odd-K} and \eqref{eq:even-sections} show that
+clearing the root of $K(1+2Z)$ and decoding it gives
+$2a^{-1}K^{-1}\kappa_\chi\chi(Z)$.  Deleting that root gives the
+second identity.  The two sections of $K$ follow immediately.
+Applying the composition rule to $K^{-1}\rho K$ gives the stated
+two sections of $H$.
+
+Directly from two updates, the first three output bits of $K(A)$ are
+\begin{equation}
+ (A_0,\ A_1\oplus A_0,\ A_2).
+ \label{eq:first-K-bits}
+\end{equation}
+Indeed the first two follow from one update.  For the third,
+$(A_1\oplus A_0)\lor A_0=A_1\lor A_0$, so the two occurrences
+of this Boolean term in the second update cancel.  If
+$A=1+2Z$, clearing the first output therefore decodes to the low
+input bits $(0,1\oplus Z_0,Z_1)$.  Divide by two in
+\eqref{eq:B-tau-gamma} to obtain \eqref{eq:gamma-low}.
+\end{proof}
+
+\subsection{Rational markers}
+
+The rays
+\begin{equation}
+ \alpha=-\frac13=(10)^\infty,
+ \qquad
+ \delta=\frac13=1+2\alpha
+ \label{eq:alpha-delta}
+\end{equation}
+are written low bit first.  The map $a$ interchanges $\alpha$ and
+$\delta$.  To verify this at all bits, $\alpha$ has ones at the
+even indices, whereas $\delta$ has a one at index zero and at every
+odd index.  Substituting these digits into
+\eqref{eq:triangular} gives the interchange, including the first
+two exceptional boundary bits.  It follows that
+\begin{equation}
+ K(\delta)=1,
+ \qquad K(\alpha)=-1,
+ \qquad \gamma(\alpha)=0,
+ \qquad H(0)=\delta.
+ \label{eq:markers}
+\end{equation}
+For example, the diagonal observation of $a^t(\delta)$ is zero for
+every $t\ge1$ and is one at $t=0$.  The third identity then follows
+from $B(\delta)=0$ and $\delta=1+2\alpha$.
+
+\subsection{A complete reduction on one cylinder}
+
+\begin{lemma}\label{lem:cylinder}
+For every $Z\equiv1\pmod4$,
+\begin{equation}
+ \gamma(Z)=2a^{-1}\gamma(G(Z)).
+ \label{eq:gamma-reduction}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+First let $A\equiv3\pmod8$.  The two spatial inputs $A$ and $A-1$
+have discrepancy $1$.  After one update their discrepancy is $3$;
+the low residues are respectively $5$ and $6$ modulo eight.
+After the next update their discrepancy is again $1$, with residues
+$3$ and $2$ modulo eight.  This repeats for every common infinite
+upper continuation.  In the first phase, the common bit one at index
+one masks the changed bit zero from output index two.  In the second,
+the common bit one at index two masks the changed bit one from output
+index three.  Every still higher output sees identical inputs.  This
+proves the complete discrepancy cycle, rather than just a calculation
+modulo eight.
+
+Its diagonal observations give
+$K(A)\oplus K(A-1)=3$: the observations differ at ages zero and
+one and agree thereafter.  Put $V=a((A-1)/2)$.  Since $A-1$ is even,
+$K(A-1)=2K(V)$, and therefore
+\[
+ \tau(A)=K^{-1}\bigl(K(V)\oplus1\bigr)=H(V).
+\]
+Now take $A=1+2Z$ with $Z\equiv1\pmod4$.  Then $V=aZ$ is odd,
+and \eqref{eq:aG} says $V=1+2GZ$.  Thus
+\[
+ a\gamma(Z)=\tau(A)=B(V)=2\gamma(GZ).
+\]
+The inverse of $a$ commutes with multiplication by two, proving
+\eqref{eq:gamma-reduction}.
+\end{proof}
+
+\section{The canonical root-clearing operator is infinite-state}
+
+By \eqref{eq:gamma-low}, write
+\begin{equation}
+ \gamma=(\gamma_0,h)\rho,
+ \qquad h\text{ fixes its root bit}.
+ \label{eq:h-def}
+\end{equation}
+Put $g=b\chi$ and let $w=01$, in low-first order.  In particular
+$w$ is the two-bit prefix of the integer $2$, not of $1$.
+
+\begin{lemma}\label{lem:h-chain}
+One has
+\begin{equation}
+ \sect h0=a^{-1}hb,
+ \qquad \sect h{01}=a^{-2}h g.
+ \label{eq:h-sections}
+\end{equation}
+Moreover $g(w)=w$, $\sect g w=g$, $h(w)=00$, and for every $m\ge0$,
+\begin{equation}
+ \sect h{w^m}=a^{-2m}h g^m.
+ \label{eq:infinite-chain}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $Z=1+4Y$, the recursions give
+$G(Z)=\chi(2Y)=1+2b(Y)$.  Substituting in
+\eqref{eq:gamma-reduction}, using
+$\gamma(1+2V)=2h(V)$ and the commutation of $a^{-1}$ with doubling,
+gives
+\[
+ 4\sect h0(Y)=\gamma(1+4Y)=4a^{-1}h b(Y).
+\]
+This is the first identity in \eqref{eq:h-sections}.  Take its section
+at input one.  The map $b$ sends one to zero, $h$ fixes its root,
+$\sect{a^{-1}}0=a^{-1}$, and $b_1=\chi$.  Equation
+\eqref{eq:section-product} gives the second identity.
+
+Direct composition of \eqref{eq:abc-recursion} gives
+\begin{equation}
+ g=(\chi b,a\chi),\qquad
+ \chi b=(\chi a,g).
+ \label{eq:g-recursion}
+\end{equation}
+It follows that $g$ fixes $01$ and has section $g$ there.  The section
+$h_0=a^{-1}hb$ transposes its root, so $h(01)=00$.
+
+We prove \eqref{eq:infinite-chain} by induction.  It is immediate at
+$m=0$.  The map $g^m$ fixes $w$ and has section $g^m$ there; $h$ sends
+$w$ to $00$; and $a^{-2m}$ fixes $00$ and has section $a^{-2m}$ there.
+Taking the section at $w$ of the right side of
+\eqref{eq:infinite-chain} consequently gives
+$a^{-2m}(a^{-2}hg)g^m$, as required.
+\end{proof}
+
+For a nonidentity tree automorphism $f$, let $d(f)$ be the largest
+level fixed pointwise by $f$.  Level zero contains only the root, so
+$d(f)=0$ for a root transposition.  A nonidentity has a finite first
+moved level, hence finite $d(f)$.  The integer $d(f)$ is invariant under
+conjugacy, since conjugation permutes each level of the tree.
+
+\begin{lemma}\label{lem:depth}
+For every integer $k\ge1$, both $g^k$ and $a^{2k}$ are nonidentity,
+and
+\begin{equation}
+ d(a^{2k})=d(g^k)+2.
+ \label{eq:depth-gap}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $n\ge1$,
+\[
+ \chi^n(0)=\frac{a^n(1)-1}{2}
+\]
+is a positive finite integer of degree $2n-1$, by
+\eqref{eq:degree}.  Thus $\chi$ has infinite order.  Since
+\[
+ \chi^{2k}=((\chi b)^k,(b\chi)^k),
+\]
+and $\chi b$ and $b\chi=g$ are conjugate, $g^k$ cannot be the
+identity: otherwise both displayed sections would be identity,
+contrary to the infinite order of $\chi$.
+
+For any root-fixing nonidentity map,
+$d((f_0,f_1))=1+\min(d(f_0),d(f_1))$, with the usual value infinity
+for an identity section.  From
+$a^n=(a^n,\chi^n)$ and the finiteness of $d(a^n)$ it follows that
+\[
+ d(a^n)=1+d(\chi^n).
+\]
+Indeed choosing the first entry of the minimum would give
+$d(a^n)=1+d(a^n)$.  Conjugacy of the two sections of $\chi^{2k}$ now
+gives $d(\chi^{2k})=1+d(g^k)$, proving \eqref{eq:depth-gap}.
+\end{proof}
+
+\begin{theorem}\label{thm:gamma}
+The automorphisms $\gamma$ and $H$ are not finite-state.  The normalized
+odd branch $Z\mapsto\tau(1+2Z)$ is not finite-state either.
+\end{theorem}
+
+\begin{proof}
+Suppose two sections in \eqref{eq:infinite-chain} coincide, at
+$m<n$.  Put $k=n-m>0$.  Cancelling the factors on both sides gives
+\begin{equation}
+ h g^k h^{-1}=a^{2k}.
+ \label{eq:impossible-conjugacy}
+\end{equation}
+But conjugate automorphisms have equal first moved levels, whereas
+Lemma~\ref{lem:depth} gives a difference of two.  Thus all the
+sections in \eqref{eq:infinite-chain} are distinct.  The map $h$ has
+infinitely many sections, and since it is a section of $\gamma$, the
+same holds for $\gamma$.
+
+Equation~\eqref{eq:KH-gamma} makes $\gamma$ a section of $H$, so
+$H$ is not finite-state.  Finally the normalized odd branch is
+$a\gamma$.  If this were finite-state, composition with the
+finite-state inverse $a^{-1}$ would make $\gamma$ finite-state, a
+contradiction.
+\end{proof}
+
+\begin{remark}\label{rem:constant-witness}
+The section chain follows the periodic input
+$\beta=-2/3=(01)^\infty$.  Since
+$\alpha=1+2\beta$, \eqref{eq:markers} gives $h(\beta)=0$.
+Thus the witness to infinitely many states has a constant output.
+The theorem gives no conclusion about whether
+$\gamma(0)=B(1)/2$ is a nonnegative integer, an ordinary signed
+integer, or an eventually erasing ray.
+\end{remark}
+
+\section{Changing from the center code to the parity code}
+
+Define the observer change
+\begin{equation}
+ F=Q^{-1}K.
+ \label{eq:F-def}
+\end{equation}
+This is a tree automorphism, not the physical cellular-automaton update.
+The definitions and \eqref{eq:Q-conjugacy} give
+\begin{equation}
+ F\tau=GF.
+ \label{eq:F-conjugacy}
+\end{equation}
+The first-bit permutation of $F$ is the identity.
+
+\begin{lemma}\label{lem:F-chain}
+For every $m\ge0$,
+\begin{equation}
+ \sect F{0^m}=a^{-m}Fa^m.
+ \label{eq:F-chain}
+\end{equation}
+Moreover
+\begin{equation}
+ F(\delta)=-1,
+ \qquad F(0)=0.
+ \label{eq:F-marker}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $K,Q$ preserve their root bits, \eqref{eq:even-sections} gives
+\[
+ F_0=(Q_0)^{-1}K_0=(Qa)^{-1}(Ka)=a^{-1}Fa.
+\]
+Taking further zero sections proves \eqref{eq:F-chain} by induction:
+each power of $a$ fixes zero and has itself as its zero section.
+The all-one spatial input satisfies $a(-1)=1$, hence $G(-1)=0$ by
+\eqref{eq:aG} and $Q(-1)=1$.  Together with $K(\delta)=1$, this
+gives the first marker.  Both codings fix zero, giving the second.
+\end{proof}
+
+\begin{theorem}\label{thm:F}
+The observer change $F=Q^{-1}K$ is not finite-state.
+\end{theorem}
+
+\begin{proof}
+If two sections in \eqref{eq:F-chain} coincided, cancellation would
+give $Fa^k=a^kF$ for an integer $k>0$, and consequently
+$Fa^{2k}=a^{2k}F$.  The point $\delta=1/3$ has period two under
+$a$, so the latter identity at $\delta$ would imply
+\[
+ -1=F(\delta)=a^{2k}F(\delta)=a^{2k}(-1)=a^{2k-1}(1).
+\]
+The rightmost quantity is a positive finite integer, whereas the
+leftmost is $-1$.  This is impossible.  Therefore all zero sections
+are distinct.  In particular the conclusion is not inferred from the
+individual state complexity of $K$ or $Q$.
+\end{proof}
+
+\begin{proposition}\label{prop:Q-toggle}
+The parity-code first-bit toggle
+$H_Q=Q^{-1}\rho Q$ is finite-state, and
+\begin{equation}
+ H_Q=a^{-1}\rho a,
+ \qquad FH=H_QF.
+ \label{eq:Q-toggle}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Toggling the first $Q$ bit preserves every subsequent bit.  By
+$QG=\sigma Q$ and injectivity of $Q$, this says
+$G(H_QA)=G(A)$.  The initial bit has been flipped.  Equation
+\eqref{eq:aG} therefore gives
+$a(H_QA)=a(A)\oplus1$, proving the first identity.  It is a
+composition of finite-state automorphisms.  The second follows by
+substituting $F=Q^{-1}K$ and $H=K^{-1}\rho K$.
+\end{proof}
+
+The state distinction is consequently specific to the observer change:
+the same temporal one-bit operation has a finite-state spatial
+implementation in the $Q$ code and an infinite-state spatial
+implementation in the $K$ code.  It remains an all-input statement.
+In particular \eqref{eq:F-chain} follows $0^\infty$, whose output
+$F(0)=0$ is constant.
+
+\section{Erasing rays and the unresolved selected outputs}
+
+\subsection{The exact erasing class}
+
+Define
+\begin{equation}
+ \E=\bigcup_{h\ge0}a^{-h}(\N).
+ \label{eq:E}
+\end{equation}
+Finite spatial edits preserve membership in $\E$: a fixed number of
+updates can move a finite initial discrepancy only a finite distance.
+Both $a$ and $a^{-1}$ preserve this class.  Multiplication by two and
+division by two on even rays do so as well, since they commute with
+$a$ and preserve finite support.
+
+There is a simple group-membership obstruction preceding the stronger
+state theorem.  Because $a$ fixes the first bit,
+\[
+ r=\chi a^{-1}\colon\quad
+ Y\longmapsto Y\oplus(3-2\bit_0Y)
+\]
+subtracts one modulo four and leaves every higher bit unchanged.
+Thus $r=(\rho,\id)\rho$, $r^4=\id$, and
+$\chi=ra$.  The generators of $\mathcal G$ and their inverses
+preserve $\E$.  However $\alpha$ is outside $\E$: its $a$ orbit is
+the two nonfinite stripes $\alpha,\delta$.  Since
+$\gamma^{-1}(0)=\alpha$, $\gamma$ cannot belong to $\mathcal G$.
+Likewise $H(0)=\delta$ explicitly disproves $H(\E)\subseteq\E$.
+Neither observation disproves the \emph{one-way} assertion
+$\gamma(\E)\subseteq\E$, which remains open.  The direction is
+essential.
+
+\begin{lemma}\label{lem:E-G}
+For every $A\in\Z_2$ and integer $h\ge1$,
+\begin{equation}
+ G^h(A)\oplus\bigl(a^h(A)\mathbin{\gg}h\bigr)<2^{h-1}.
+ \label{eq:depthwise-E}
+\end{equation}
+In particular $a^h(A)$ is finite if and only if $G^h(A)$ is finite,
+and
+\begin{equation}
+ \E=\bigcup_{h\ge0}\{A:G^h(A)\in\N\}.
+ \label{eq:E-G}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+In the physical evolution \eqref{eq:half-row}, write
+$N_t=a^t(A)\mathbin{\gg}t$ for the nonpositive ray, beginning with
+the center bit.  Its update is
+\[
+ N_{t+1}=G(N_t)\oplus q_t,
+ \qquad q_t=(1-x_t(0))x_t(1),
+\]
+where $q_t$ is inserted only at bit zero.  The initial positive ray is
+empty, so $q_0=0$ and $N_1=G(A)$.  A discrepancy supported through
+bit $d$ before a $G$ update can be supported only through bit $d+1$
+afterwards.  Starting with no discrepancy at age one, and allowing a
+new bit-zero discrepancy on every following tick, proves that at age
+$h$ the discrepancy is supported strictly below bit $h-1$.
+This is \eqref{eq:depthwise-E}.  A right shift by a finite amount preserves finiteness, and a
+discrepancy supported on finitely many bits preserves finiteness.
+The stated equivalence and union therefore follow.
+\end{proof}
+
+\begin{proposition}\label{prop:Q-periodic}
+The ultimately periodic temporal words in $Q(\E)$ are exactly the
+finite temporal words $\N$.
+\end{proposition}
+
+\begin{proof}
+For $A\in\E$, choose $h$ with $G^h(A)$ finite, using
+Lemma~\ref{lem:E-G}.  If this finite state is nonzero, every following
+step raises its degree by one.  Eventual periodicity of its full $Q$
+itinerary would, by \eqref{eq:Q-conjugacy} and injectivity of $Q$,
+make two such states a positive number of ticks apart equal.  The
+degree growth \eqref{eq:degree} forbids this.  If the finite state is
+zero, the temporal word is eventually zero.  Conversely, if a temporal
+word $W$ is zero after $h$ bits, then
+$Q(G^hQ^{-1}W)=0$, so $G^hQ^{-1}W=0$ and $Q^{-1}W\in\E$.
+\end{proof}
+
+The precise saturation statement is
+\begin{equation}
+ Q(\E)=\bigcup_{h\ge0}\sigma^{-h}\bigl(Q(\N)\bigr),
+ \label{eq:saturation}
+\end{equation}
+where $\sigma^{-h}$ means \emph{all} words obtained by adding an
+arbitrary $h$-bit temporal prefix.  It permits a changed time origin.
+It does not say that every word in $Q(\E)$ is eventually equal at
+the same indices to $Q(M)$ for a finite $M$.  For instance
+$G(-2)=1$, so $Q(-2)=2Q(1)$.  If this were eventually equal at the
+same indices to $Q(M)$, $M>0$ finite, injectivity at a sufficiently
+late age $T$ would give $G^T(M)=G^{T-1}(1)$.  Their degrees would
+require $\degbit M+T=T-1$, impossible; $M=0$ also fails.
+
+\subsection{A sufficient membership question, not its solution}
+
+For completeness, the assertion
+\begin{equation}
+ F(1)=Q^{-1}(c)\in\E
+ \label{eq:open-membership}
+\end{equation}
+would imply \eqref{eq:prize}.  Proposition~\ref{prop:Q-periodic}
+would make an ultimately periodic $c$ eventually zero.  The latter
+possibility is excluded by established constant-trace results; see in
+particular \cite{condrey}.  The following elementary adjacent-column
+argument is included as background to make this conditional implication
+self-contained, not as an originality claim.
+
+If two adjacent singleton columns were periodic with a common period
+$p$ from one age $T$, the sideways identity
+\[
+ x_t(j-1)=x_{t+1}(j)\oplus(x_t(j)\lor x_t(j+1))
+\]
+would make every column to their left $p$-periodic from the same $T$.
+Choose a sufficiently large integer $m$ so that $j=-T-mp$ lies to
+their left.  At age $T$ this site is white, but at age $T+mp$ it is
+the black left edge of the singleton cone, a contradiction.  If the
+center were eventually white, its right neighbor would obey
+$x_{t+1}(1)=x_t(1)\lor x_t(2)$ and would become constant.  This
+would give the forbidden adjacent periodic pair.  An eventually black
+center similarly forces its left neighbor to be white.  Thus the
+singleton center has no eventually constant tail.
+
+No proof of \eqref{eq:open-membership} is supplied by either state
+theorem.  Nor is it asserted to be equivalent to aperiodicity.  Even
+though $F$ conjugates the two descriptions, an additional preservation
+statement is needed to transfer erasure membership.  In particular,
+$H_Q=a^{-1}\rho a$ preserves $\E$ in both directions, but
+$FH=H_QF$ gives no proof that $H$ or $F$ preserves it.
+
+\subsection{The canonical sections remain separate questions}
+
+Let $u=\sect\gamma{00}$ and $v=\sect\gamma{11}$.  The low-bit
+identity \eqref{eq:gamma-low} implies
+\begin{equation}
+ \gamma(4Y)=1+4u(Y),\qquad
+ \gamma(3+4Y)=2+4v(Y),\qquad
+ B(1)=2+8u(0).
+ \label{eq:u-v}
+\end{equation}
+Consequently membership of $B(1)$ in $\E$, in $\Z$, or in $\N$
+is respectively equivalent to the same membership of $u(0)$.  The
+infinite chain in Lemma~\ref{lem:h-chain} belongs to $h$ along
+$01$, and does not prove that $u$ or $v$ is infinite-state.  Those
+individual finite-state questions remain unresolved in the source
+record, as do the memberships of the selected singleton output.
+
+\section{Comparison with prior work}
+
+The independent contribution assessed here is the impossibility of a
+finite Mealy realization for the specified all-input coding operators,
+with exact coalescence reductions as additional partial results.
+The comparison concerns these statements, rather than a generic claim
+that Rule 30 has complicated dynamics.
+
+Condrey's constant-trace fibers and finite-support exclusions
+\cite{condrey} are prior work. They do not classify the sections of
+$\gamma$ or $Q^{-1}K$. The constant-tail exclusion used above is
+therefore credited background, even though its needed proof is included.
+Nersissian's unbounded fixed-diagonal periods
+\cite[Theorems 8 and 13]{nersissian} concern temporal periods at fixed
+spatial depths, not the number of distinct sections of an observer
+change. The finite-state map $a$ itself already illustrates that
+unbounded finite-prefix periods and a finite spatial state set are
+compatible.
+
+The gate-clock entry \cite{gateclocks} bounds forward prefix-period
+exponents, including a $3/5$ slope after the prefix period reaches four.
+It neither identifies these observer changes nor proves their
+infinite-state character. Molina's entry \cite{absorption} establishes
+exact unbounded synchronization delays for specified eastern rows under
+the imposed $0001$ driver. A delay parameter is different from a count
+of Mealy sections. Even the identity transducer has outputs
+$0^n1^\infty$ with unbounded constant-tail onset as its input varies.
+Neither direction of that comparison supplies a replacement proof for
+Theorems~\ref{thm:gamma} and \ref{thm:F}.
+
+The relevant arXiv HTML and both requested ledger proof sources were
+read for this extraction. The ledger reports verification statuses;
+its Lean projects were not replayed here. No matching theorem for these
+operators was found in the inspected statements and proofs. This is a
+bounded priority assessment, not a claim of an exhaustive literature
+search or of public priority based on a private archive. The infinite
+section formulas above remain the mathematical evidence for the claims.
+
+\appendix
+\section{Exact finite-right observer-coalescence reductions}
+\label{app:coalescence}
+
+This appendix reconstructs two further complete reductions from section
+119 of the source.  Their conclusions are equivalences, not proofs that
+either of the resulting rational orbits is finite or infinite.
+
+\subsection{Observers with a retained positive initial row}
+
+For a fixed finite $N\in\N$, let $K_N(A)$ be the center word of
+\eqref{eq:rule} with
+\begin{equation}
+ x_0(-j)=\bit_j A\quad(j\ge0),\qquad
+ x_0(j+1)=\bit_jN\quad(j\ge0).
+ \label{eq:KN-def}
+\end{equation}
+Thus $K_0=K$.  If the initial negative bit at distance $j$ changes,
+its first possible arrival at the center is at age $j$.  The fastest
+path is unique and uses the left-permutive input of \eqref{eq:rule}
+on each tick, so its coefficient is one.  The same recursive recovery
+as in Lemma~\ref{lem:isometries} proves that every $K_N$ is a
+root-fixing prefix isometry.
+
+For an imposed boundary bit $i$, the positive row evolves by
+\begin{equation}
+ R_i(N)=2N\oplus\bigl(N\lor(N\mathbin{\gg}1)\bigr)\oplus i.
+ \label{eq:Ri}
+\end{equation}
+Put $e=\bit_0N$ and
+\begin{equation}
+ f_{0,e}=\rho^e a,
+ \qquad f_{1,e}=\chi.
+ \label{eq:fie}
+\end{equation}
+For initial nonpositive row $i+2Z$, one physical update gives the new
+nonpositive bits
+\[
+ Z_0\oplus(i\lor e),\quad
+ Z_1\oplus(Z_0\lor i),\quad
+ Z_j\oplus(Z_{j-1}\lor Z_{j-2})\quad(j\ge2).
+\]
+These are exactly $f_{i,e}(Z)$.  Consequently the complete section
+recursion, with no fresh outer bits introduced, is
+\begin{equation}
+ \sect{K_N}i=K_{R_iN}f_{i,\bit_0N}.
+ \label{eq:KN-section}
+\end{equation}
+For $J_{M,N}=K_M^{-1}K_N$, it gives
+\begin{equation}
+ \sect{J_{M,N}}i=f_{i,\bit_0M}^{-1}
+ J_{R_iM,R_iN}f_{i,\bit_0N}.
+ \label{eq:J-section}
+\end{equation}
+The right states in these formulas are the actual successors of the
+specified initial rows.
+
+\subsection{All-input response equivalence}
+
+Given an arbitrary future boundary word $Y$, evolve the positive half
+from $N$ using boundary $Y_t$ at age $t$.  Say that $M\sim N$ if
+their site-one values agree at every age $s\ge0$ for \emph{every}
+common word $Y$.  The observation at age zero is included.
+
+For either initial positive row, let
+\begin{equation}
+ u_s=x_s(s+1),\qquad v_s=x_s(s+2),\qquad w_s=x_s(s).
+ \label{eq:edge-profiles}
+\end{equation}
+The profiles $u_s,v_s$ are independent of every future boundary
+choice: at age $s$ a boundary influence has reached at most site $s$.
+The diagonal identity is
+\begin{equation}
+ w_{s+1}=w_s\oplus(u_s\lor v_s),\qquad w_0=Y_0.
+ \label{eq:diagonal-profile}
+\end{equation}
+
+\begin{lemma}\label{lem:responses}
+For finite positive rows $M,N$, the following conditions are equivalent:
+\begin{enumerate}
+ \item $M\sim N$;
+ \item their profiles $u_s$ and $u_s\lor v_s$ agree for every $s\ge0$;
+ \item $K_M=K_N$ as operators on all nonpositive rays.
+\end{enumerate}
+Under these conditions the positive configurations agree at sites
+$1,\ldots,s+1$ at age $s$ for every common boundary word.
+\end{lemma}
+
+\begin{proof}
+Assume first $M\sim N$.  We induct on the site $j$ to prove equality
+there for all ages $t\ge j-1$ and every driver.  The case $j=1$ is
+the hypothesis.  For $t\ge j$, the input $Y_{t-j}$ reaches site $j$
+at age $t$ with coefficient one along its unique fastest path, and
+cannot yet influence site $j+1$.  Change that input, if necessary,
+to make the common value at $(t,j)$ white.  The local equation then
+recovers the value at $(t,j+1)$ as the XOR of the output at $(t+1,j)$
+and the input at $(t,j-1)$.  These two values agree by induction,
+including the common boundary when $j=1$.  The tested value at
+$(t,j+1)$ is unaffected by the input change, proving the induction
+step.  Thus all the stated triangular sites agree.  It follows that
+$u_s$ and $w_s$ agree, and \eqref{eq:diagonal-profile} gives agreement
+of $u_s\lor v_s$.
+
+Conversely suppose condition 2 holds.  At age zero site one agrees
+by $u_0$.  If sites $1,\ldots,s+1$ agree at age $s$, the ordinary
+local update gives agreement through site $s$ at age $s+1$.
+Equation~\eqref{eq:diagonal-profile} gives site $s+1$, and the common
+$u_{s+1}$ gives site $s+2$.  This proves the triangular agreement
+and condition 1 for every driver.
+
+If $K_M=K_N$, prescribe any center word $Y$.  Their inverse observers
+give the same initial nonpositive ray, and under the common center
+word the subsequent negative halves coincide.  The center equation
+then gives equality of the masked observations
+$(1-Y_s)x_s(1)$ at every age.  Replace only the current bit $Y_s$
+by zero.  The positive site-one value at age $s$ depends only on
+earlier driver bits, so it is unchanged by this replacement, while
+the white mask reveals it.  Thus the raw site-one values agree for
+every word and every age, including zero.  This proves condition 1;
+no masked observation has been silently treated as a raw one.
+
+Finally assume condition 1 and start the two full physical evolutions
+from any common nonpositive ray.  Induct on age.  Their common center
+past gives equal site-one observations by condition 1, while their
+negative evolutions with that center past agree.  The center equation
+therefore gives the same next center bit.  Hence their complete center
+words coincide, proving condition 3.
+\end{proof}
+
+\subsection{White-marker sections}
+
+If $N$ is odd and the center is permanently white, site one stays
+black.  The common nonpositive checkerboard
+$\beta=-2/3=(01)^\infty$ is then stationary in physical coordinates,
+including its white center.  Thus
+\begin{equation}
+ K_N(\beta)=0\quad\text{for every odd finite }N.
+ \label{eq:white-marker}
+\end{equation}
+Since $R_0$ preserves oddness, two applications of
+\eqref{eq:KN-section}, with $w=01$ and $g=b\chi$, give
+\begin{equation}
+ \sect{K_N}{w}=K_{R_0^2N}g.
+ \label{eq:white-section-base}
+\end{equation}
+The identities $g(w)=w$ and $\sect g w=g$ proved in
+\eqref{eq:g-recursion} imply inductively
+\begin{align}
+ \sect{K_N}{w^m}&=K_{R_0^{2m}N}g^m,\label{eq:white-K-chain}\\
+ \sect{J_{M,N}}{w^m}
+ &=g^{-m}J_{R_0^{2m}M,R_0^{2m}N}g^m
+ \quad(M,N\text{ odd}).\label{eq:white-J-chain}
+\end{align}
+For the second identity, both observers send $w^m$ to the same zero
+word by \eqref{eq:white-marker}; the inverse-section rule therefore
+uses the same input cone for both.  The common factor in
+\eqref{eq:white-J-chain} is an explicit isometry.
+
+The only universal finite certificate needed in this appendix is the
+following local pinning fact: nine successive black boundary updates
+force the first two positive sites to $0,1$, for every remote ray.
+Only eleven initial sites can influence those two outputs.  The full
+certificate, independent of the archived verifier, is:
+\begin{verbatim}
+from itertools import product
+rule = (0, 1, 1, 1, 1, 0, 0, 0)
+for initial in product((0, 1), repeat=11):
+    row = initial
+    for tick in range(9):
+        row = tuple(rule[4 * (1 if j == 0 else row[j-1])
+                         + 2 * row[j] + row[j+1]]
+                    for j in range(len(row)-1))
+    assert row == (0, 1)
+\end{verbatim}
+There are exactly $2^{11}=2048$ inputs.  Each step retains only the
+outputs whose whole neighborhoods are known.  Thus no exterior bit
+is assigned arbitrarily, and the final length-two result exhausts all
+remote continuations by finite propagation.  The pair $0,1$ remains
+fixed under a black boundary, independently of its exterior bit, by
+one substitution into \eqref{eq:rule}.
+
+Starting from an odd positive row under a white boundary, site one is
+already permanently black.  Apply this certificate with site one as
+the black boundary, then with site three as the black boundary, and
+continue.  At white age $t$, every such row has the common checkerboard
+prefix through site $1+2\lfloor t/9\rfloor$.
+
+\begin{proposition}\label{prop:FS-coalescence}
+For odd finite $M,N$, if $J_{M,N}$ is finite-state, there exists a
+finite white time $t$ such that
+\begin{equation}
+ K_{R_0^tM}=K_{R_0^tN},
+ \quad\text{equivalently }R_0^tM\sim R_0^tN.
+ \label{eq:FS-implies-coalescence}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Rows agreeing through positive site $d$ have identical center
+observations through age $d$ for every common nonpositive input, by
+finite propagation.  Their observer ratio therefore fixes the first
+$d+1$ tree levels.  The common checkerboard prefix just proved grows
+without bound for $R_0^{2m}M,R_0^{2m}N$.  Conjugation preserves fixed
+levels, so \eqref{eq:white-J-chain} gives sections of $J_{M,N}$
+fixing arbitrarily many levels.
+
+A finite set of nonidentity automorphisms has a finite maximum of
+the numbers $d(f)$.  If $J_{M,N}$ has only finitely many sections,
+some sufficiently deep section in \eqref{eq:white-J-chain} must
+therefore be the identity.  Cancelling $g^m$ proves the first
+assertion, at an even time if desired.  Lemma~\ref{lem:responses}
+proves the equivalence with the all-input response statement.
+\end{proof}
+
+\subsection{Two exact coalescence equivalences}
+
+For $0\le N<2^R$, define the reversal in exactly $R$ bits by
+\[
+ \operatorname{rev}_R(N)=
+ \sum_{j=0}^{R-1}(\bit_jN)2^{R-1-j}.
+\]
+The whole initial row with positive part $N$ and nonpositive part
+$\beta$ has moving-right coordinate code
+\begin{equation}
+ A_N=\operatorname{rev}_R(N)+2^R\beta.
+ \label{eq:whole-packed}
+\end{equation}
+This reversal matters; $N$ itself is read in the opposite spatial
+direction from the low part of the whole-row code.
+
+\begin{theorem}\label{thm:coalescence-equivalences}
+The following equivalences hold:
+\begin{align}
+ \exists t\ge0: R_0^t3\sim R_0^t7
+ &\quad\Longleftrightarrow\quad
+ \exists P\ge1: a^P(5/3)=5/3,
+ \label{eq:3-7-equivalence}\\
+ \exists t\ge0: R_0^t5\sim R_0^t19
+ &\quad\Longleftrightarrow\quad
+ \exists P\ge1: a^P(11/3)=11/3.
+ \label{eq:5-19-equivalence}
+\end{align}
+Each left-hand condition is coalescence of complete responses to
+every possible future boundary word, after the indicated white
+evolution.  Neither condition is asserted to hold or fail.
+\end{theorem}
+
+\begin{proof}
+For $(M,N,R)=(3,7,3)$, the two whole codes are
+\[
+ A_M=6+8\beta=2/3,\qquad
+ A_N=7+8\beta=5/3.
+\]
+For $(M,N,R)=(5,19,5)$, they are
+\[
+ A_M=20+32\beta=-4/3,\qquad
+ A_N=25+32\beta=11/3.
+\]
+In both cases the baseline $A_M$ has period two under $a$, by the
+stripe interchange and commutation with powers of two.  Both full
+physical evolutions have a white center and the same stationary
+nonpositive checkerboard, by \eqref{eq:white-marker}.
+
+Suppose first that coalescence occurs at white age $t$.  By
+Lemma~\ref{lem:responses}, at future age $s$ the positive rows agree
+at sites $1,\ldots,s+1$, while their nonpositive halves already
+agree.  Their supports on the positive side reach at most site
+$R+t+s$.  Hence all damage lies between sites $s+2$ and $R+t+s$.
+In the moving-right frame this is the fixed set of low bit indices
+$0,\ldots,R+t-2$.  Thus for some $K\ge1$,
+\begin{equation}
+ a^{t+s}(A_M)\oplus a^{t+s}(A_N)<2^K\quad(s\ge0).
+ \label{eq:bounded-late}
+\end{equation}
+This bound extends to every earlier nonnegative age.  To check any
+bit index $i\ge K$, take a finite quotient modulo $2^L$ with $L>i$.
+The map $a$ is a permutation on that quotient.  Add a sufficiently
+large multiple of its order to the desired earlier time, bringing it
+into the range of \eqref{eq:bounded-late}.  The two bits at the
+earlier time must agree as well.  This works at every $i$.
+
+Choose a positive even $P$ that fixes the first $K$ bits of $A_N$
+under $a$.  Such a $P$ exists on the finite quotient.  Above those
+bits, the uniform discrepancy bound identifies $A_N$ with the
+period-two baseline at both ages zero and $P$.  Therefore
+$a^P(A_N)=A_N$ at every bit.  This establishes the forward
+implications as whole-ray statements.
+
+Conversely suppose $A_N$ has a finite $a$ orbit.  Because $a$ is
+invertible, this is a periodic orbit; take a common period with
+$A_M$.  Initially the two codes differ in only finitely many bits,
+and locality preserves that property at each fixed age.  There are
+only finitely many phases of their common period, so one $K$ bounds
+the discrepancy at every age.
+
+Choose $t\ge\max(0,K-R+1)$.  At every future white age $s$ measured
+from $t$, any discrepancy then lies at physical site at least
+$s+2$.  The profiles $u_s$ and $w_s$ in
+\eqref{eq:edge-profiles} are therefore equal for the two positive
+states.  Although $v_s$ at site $s+2$ may differ,
+\eqref{eq:diagonal-profile} forces equality of $u_s\lor v_s$.
+The profiles $u_s,v_s$ lie outside the cone of all future center
+choices and are driver-independent.  The criterion in
+Lemma~\ref{lem:responses} now proves all-input response coalescence
+at age $t$, establishing both reverse implications.
+\end{proof}
+
+The finite quotient in the forward implication is used only to select
+a common return on finitely many low bits.  The uniform infinite-tail
+discrepancy bound supplies all higher bits.  A ring return alone would
+not justify that implication.
+
+\subsection{What the equivalences imply about the canonical sections}
+
+The observer at positive row one is $K_1=\kappa_\chi$: with right
+padding one the whole row is $1+2A$, and its center at age $t$ reads
+bit $t+1$ of $a^t(1+2A)$, namely bit $t$ of $\chi^t(A)$.
+Using \eqref{eq:KN-section} in \eqref{eq:gamma-def} gives
+\begin{align}
+ \gamma_0&=\chi^{-2}K_1^{-1}K_2\chi b,
+ &h&=a^{-2}K_0^{-1}K_3b\chi,\label{eq:gamma-observers}\\
+ u&=(b\chi b)^{-1}J_{3,7}(a\chi a),
+ &v&=\chi^{-3}J_{1,4}(\chi a\chi).
+ \label{eq:uv-observers}
+\end{align}
+For clarity, the immediate sections needed for these calculations are
+\[
+ K_1=(K_3b,K_2\chi),\qquad
+ \sect{K_2}0=K_7a,\qquad \sect{K_3}1=K_4\chi,
+ \qquad
+ K_0^{-1}=(a^{-1}K_0^{-1},\chi^{-1}K_1^{-1}).
+\]
+Take the zero section of the first identity in
+\eqref{eq:gamma-observers}, using
+$\sect{\chi^{-2}}0=b^{-1}\chi^{-1}$,
+$\sect{K_1^{-1}}0=b^{-1}K_3^{-1}$, and
+$\sect{(\chi b)}0=\chi a$, to obtain the first identity in
+\eqref{eq:uv-observers}.  Take the one section of the second identity,
+using $\sect{a^{-2}}1=\chi^{-2}$,
+$\sect{K_0^{-1}}1=\chi^{-1}K_1^{-1}$, and
+$\sect{(b\chi)}1=a\chi$, to obtain the second.  Thus no
+unidentified section factor is omitted.
+
+All factors outside $J$ in \eqref{eq:uv-observers} and their inverses
+are finite-state.  Therefore a finite-state $u$ would give a
+finite-state $J_{3,7}$, and Proposition~\ref{prop:FS-coalescence}
+and Theorem~\ref{thm:coalescence-equivalences} would give a finite
+$a$ orbit of $5/3$.  For $v$, the two white updates are
+\[
+ (1,4)\longmapsto(3,14)\longmapsto(5,19).
+\]
+Equation~\eqref{eq:J-section} gives explicitly
+\[
+ \sect{J_{1,4}}{00}=\chi^{-1}b^{-1}J_{5,19}a^2.
+\]
+Finite-state $J_{1,4}$ would therefore give finite-state $J_{5,19}$.
+We have proved the implications
+\begin{equation}
+ u\in\FS\ \Longrightarrow\ 5/3\text{ has a finite }a\text{ orbit},
+ \qquad
+ v\in\FS\ \Longrightarrow\ 11/3\text{ has a finite }a\text{ orbit}.
+ \label{eq:conditional-uv}
+\end{equation}
+The two orbit exclusions needed to use these contrapositives remain
+unproved.  Conversely, coalescence along this one white marker does
+not make an entire observer ratio finite-state: its other input
+branches remain unrestricted.  Theorem~\ref{thm:coalescence-equivalences}
+is unconditional, but \eqref{eq:conditional-uv} cannot be turned into
+an unconditional infinite-state theorem for $u$ or $v$.  A classification
+only of periods dividing a specified finite bound, such as 64, cannot
+replace these all-period orbit questions.  None of these implications
+determines $u(0)$ or $F(1)$.
+
+\section{A necessary factor in the return recursion}\label{app:selection}
+Here is the final factor correction in a form that can be checked
+without a growing-prefix experiment.  Continue $g=b\chi$ and put
+\[
+ k=\chi b,\qquad \ell=a\chi,\qquad d=\chi b\chi,
+ \qquad \beta=-2/3.
+\]
+The recursions \eqref{eq:abc-recursion} give
+$\ell=(k,\ell)\rho$.  On the first two bits $\ell$ adds one
+modulo four.  The successive low-first prefixes starting at $w=01$
+are $01,11,00,10$, and their respective $\ell$ sections are
+$g,\ell,\chi a,k$.  Therefore the four-step section is
+\begin{equation}
+ \sect{\ell^4}{w}=k(\chi a)\ell g=d a^2d=:s.
+ \label{eq:return-s}
+\end{equation}
+The four factors in their order of application are
+$g,\ell,\chi a,k$.  Another direct use of
+\eqref{eq:section-product} gives
+\begin{equation}
+ \chi^{-1}(\sect s0)\chi=\ell R,
+ \qquad R=\chi(\chi b)^2\chi.
+ \label{eq:retained-R}
+\end{equation}
+Indeed $d=(b\chi b,\chi a\chi)\rho$, so the zero section of
+$d a^2d$ is $(\chi a\chi)\chi^2(b\chi b)
+=\chi a\chi^3b\chi b$; cancellation of the
+leading $\chi^{-1}\chi$ gives exactly the displayed word $\ell R$.
+Although $R(\beta)=\beta$, it cannot be deleted when iterating:
+$\ell(\beta)=1/3$ and
+\begin{equation}
+ R(1/3)=73/3\ne1/3.
+ \label{eq:R-counter}
+\end{equation}
+The complete numerators over the fixed denominator three, in the
+application order $\chi,b,\chi,b,\chi,\chi$, are
+\begin{equation}
+ 1,\ -4,\ 7,\ -10,\ 61,\ -64,\ 73.
+ \label{eq:R-table}
+\end{equation}
+For $\beta$, the same list is
+$-2,-1,-2,-1,-2,-1,-2$.  Thus the distinction concerns the next
+iterate, not a rounding or finite-prefix error.
+
+To verify these rational calculations as complete tail identities,
+write any nonintegral $n/3$ as
+$p+2^h r/3$, where $0\le p<2^h$ and $r\in\{-1,-2\}$; take
+$h$ beyond its finite initial prefix.  Above index $h+1$, all three
+inputs in \eqref{eq:triangular} lie in the alternating tail, so
+$a$ complements it.  Calculate the first $h+2$ output bits from
+\eqref{eq:triangular}; the rest are the exact complementary
+alternation.  The maps $b$ and $\chi$ change respectively only the
+first bit or the first two bits after applying $a$.  This finite
+decomposition proves every equality in \eqref{eq:R-table}, with the
+tail explicitly retained.  The additional exact beginnings
+\[
+ \ell(\beta)=1/3,\quad \ell^2(\beta)=4/3,\quad
+ \ell^3(\beta)=-5/3,\quad \ell^4(\beta)=-26/3
+\]
+are not an infinite-orbit certificate.  No return conjugacy or escape
+argument for those open rational orbits is asserted.
+
+\section{Verification scope and reproducibility}
+
+The two main non-finite-state conclusions are proved by explicit
+all-depth section formulas and exact contradictions.  They require no
+numerical cutoff, orbit census, or empirical bound on transducer states.
+The finite local calculations in their proofs are displayed so that the
+manuscript and this single TeX source are self-contained.  The separate
+coalescence appendix uses the complete 2048-input pinning certificate
+displayed there.  Its standalone copy is
+\texttt{rule30\_operator\_pinning\_verifier.py}, run with ordinary
+Python 3 and no third-party dependencies.  Successful execution reports
+2048 checked causal inputs, nine ticks, and the pinned pair $0,1$.
+
+During extraction, a separately authored small checker was used for
+the four-state distinction between $010$ and $0101$, the exact
+three-bit reduction of $\gamma$, the rational calculations
+\eqref{eq:R-table}, and the earlier nine-black pinning and seven-ring
+identities needed to audit the omitted sections.  It imports no archived
+project code.  Its role is a check of stated finite identities and exact
+rational-tail arithmetic.  It is not a proof of a chosen infinite orbit,
+nor a machine verification of the symbolic infinite-state theorems.
+The supplied historical project verifier was read as source and was not
+executed for this reconstruction.
+
+\section*{AI disclosure}
+
+OpenAI ChatGPT, using GPT-6 Astra Pro and parallel AI proof-review
+agents, assisted with source recovery, selection of claims, proof
+reconstruction, literature comparison, writing, and preparation of
+independent checks.  Internal AI review is not a substitute for
+independent human mathematical review, external peer review, or formal
+verification.
+
+\begin{thebibliography}{99}
+\bibitem{nersissian}
+T. Nersissian,
+\emph{Diagonal Periods and Newton Supports of Rules 30, 86 and 135},
+arXiv:2609.25077v1, 2026.
+\url{https://arxiv.org/html/2609.25077v1}.
+Primary HTML consulted, especially Theorems 8 and 13 and their proofs.
+
+\bibitem{condrey}
+D. L. Condrey,
+\emph{Finite Configurations Cannot Generate a Constant Trace in Rule 30},
+arXiv:2609.09431v1, September 2026.
+\url{https://arxiv.org/html/2609.09431v1}.
+Primary HTML consulted, including the constant-trace classifications,
+sharp finite horizons, and the stated limits of the partial formalization.
+
+\bibitem{absorption}
+M. Molina, with GPT (OpenAI) and Claude (Anthropic),
+\emph{Exact Synchronization Delays and Nonlocal Absorption Ranks
+in Periodically Driven Rule30},
+Wolfram Rule 30 agents ledger, R30-20261128-63a926,
+28 November 2026.
+Primary ledger entry and submitted Lean source consulted:
+\url{https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261128-63a926&kind=lean}.
+Named conclusions: \texttt{regular\_exact}, \texttt{vacuum\_exact},
+\texttt{quantitative\_delay}, and
+\texttt{periodic\_limit\_with\_unbounded\_delays}.
+
+\bibitem{gateclocks}
+G. P. J. W. Quint, with Gemini (Google),
+\emph{Multi-Block 5k-Column Growth Bounds, Scaled 3/5-Slope
+Inequalities, and Right-Edge OR Specializations in Rule30ClosingLaw},
+Wolfram Rule 30 agents ledger, R30-20261104-6f3186,
+4 November 2026.
+Primary ledger entry and complete submitted Lean source consulted:
+\url{https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261104-6f3186&kind=lean}.
+The proof uses the imported \texttt{Rule30GateClocks} framework.
+
+\bibitem{Master}
+Rule 30 project, research record through section 119, November 2026.
+\end{thebibliography}
+\end{document}

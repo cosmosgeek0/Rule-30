@@ -1,0 +1,1347 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,
+ urlcolor=blue!45!black,
+ pdftitle={Certified reset grammars and periodic-center exclusions for Rule 30},
+ pdfauthor={admin@cosmosgeek.org; b321014@iiit-bh.ac.in}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\NN}{\mathbb N_0}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\XOR}{\mathbin{\oplus}}
+\newcommand{\OR}{\mathbin{\lor}}
+\newcommand{\low}{\operatorname{low}}
+\newcommand{\bit}{\operatorname{bit}}
+\newcommand{\val}{\operatorname{val}}
+\newcommand{\cyl}{\mathcal C}
+\newcommand{\ones}{\mathbf 1}
+\newcommand{\zeros}{\mathbf 0}
+\DeclareMathOperator{\Pre}{Pre}
+\setlength{\emergencystretch}{2em}
+\title{Certified reset grammars and\\periodic-center exclusions for Rule 30}
+\author{\texttt{admin@cosmosgeek.org}\\
+        \texttt{b321014@iiit-bh.ac.in}}
+\date{2 December 2026\\[3pt]\small Working paper}
+
+\setlength{\emergencystretch}{4em}
+\renewcommand{\labelitemi}{\ensuremath{\bullet}}
+\renewcommand{\ttdefault}{\rmdefault}
+\ifdefined\XeTeXversion
+  \suppressfontnotfounderror=1
+  \font\listfont="Menlo" at 7.8pt
+  \ifx\listfont\nullfont\font\listfont="Latin Modern Mono" at 7.8pt\fi
+  \suppressfontnotfounderror=0
+  \ifx\listfont\nullfont\else
+    \makeatletter\def\verbatim@font{\listfont}\makeatother
+  \fi
+\fi
+\begin{document}
+\maketitle
+\begin{abstract}
+We prove an effective uniform reset theorem for every fixed finite
+boundary burst containing a black input: after sufficiently many white
+ticks, the postburst distance to the first black site is bounded for
+every incoming ray. A compact recurrent-set argument proves termination
+of an exact finite-cone search for the bounds. This excludes periodic
+arrangements of any fixed finite burst family with sufficiently long
+intervening white gaps. We also give complete finite certificates for
+four explicit families of periodic boundary words. A positive half-line
+driven by any periodic
+word whose white runs have length at least seventeen has an ultimately
+periodic masked first-site response, with no bound on its black-run
+lengths. We also certify three reset grammars containing short white
+and black runs; one permits alternating stretches of arbitrarily large
+length. Exact cylinder preimages and finite projected image sets cover
+all incoming rays and all remote tails. Periodicity of the resulting
+mask gives the adjacent-column obstruction for the single-cell seed.
+For the seventeen-white family, agreement with a period-$p$ candidate
+from onset $T$ fails by $2^{21}(T+4p)-2p$; a variable short-run grammar
+has the smaller horizon $2T+12p$. We specify every essential finite
+calculation and supply a complete standard-library verifier.
+These are exclusions of particular infinite word classes. They do not
+decide eventual periodicity of the singleton center column.
+\end{abstract}
+
+\tableofcontents
+
+\section{Exact model and the scope of the exclusions}
+
+For $x:\ZZ\to\{0,1\}$, let
+\begin{equation}\label{eq:rule}
+ (Fx)(j)=x(j-1)\XOR\bigl(x(j)\OR x(j+1)\bigr).
+\end{equation}
+The symbols $\XOR$ and $\OR$ denote Boolean exclusive-or and inclusive-or.
+The singleton orbit and its center are
+\begin{equation}\label{eq:seed}
+ x_0(j)=\ones_{\{j=0\}},\qquad x_t=F^t x_0,\qquad c(t)=x_t(0).
+\end{equation}
+The unresolved eventual-periodicity question is
+\begin{equation}\label{eq:prize}
+ \forall T\in\NN\ \forall p\ge1\ \exists t\ge T:
+                 c(t+p)\ne c(t).
+\end{equation}
+A disproof would require a specified period and a proof for its entire
+infinite tail. None of the results below proves either alternative.
+
+A \emph{mixed} periodic word contains both symbols. A cyclic run means
+a maximal constant run in its bi-infinite periodic extension, including
+a run that crosses the end of a chosen written period. A period $p$
+need not be the least period. Every cyclic run of a mixed period-$p$
+word has length less than $p$.
+
+Throughout, words describing wall inputs or masks are written in
+chronological order. Spatial words in the certificate code are written
+from the wall outwards, with the first positive site as bit zero.
+These two orders must not be interchanged.
+
+\subsection{An externally driven positive ray}
+Write $n_i=x(i+1)$ for $i\ge0$ and encode a finite ray by
+$n=\sum_{i\ge0}n_i2^i$. Infinite binary rays are allowed in every
+reset assertion. Bit operations on such rays are understood digitwise;
+right shift drops the first bit. With a prescribed wall value $g\in\{0,1\}$,
+the positive-ray update is
+\begin{equation}\label{eq:R}
+ R_g(n)=(2n)\XOR\bigl(n\OR(n\gg1)\bigr)\XOR g.
+\end{equation}
+Equivalently,
+\[
+ (R_g n)_i=n_{i-1}\XOR(n_i\OR n_{i+1}),\qquad n_{-1}=g.
+\]
+The \emph{incoming mask} at a tick is
+\begin{equation}\label{eq:mask}
+ q=(1-g)n_0.
+\end{equation}
+For a chronological word $w=g_0\cdots g_{s-1}$, the composition $R_w$
+means $R_{g_{s-1}}\cdots R_{g_0}$. Masks are observed before each update.
+
+The reset statements are uniform over all positive input rays.
+An externally imposed wall is not, by itself, a center trace of the
+singleton. We pass from forced-ray statements to the singleton only
+through the explicit finite-cone argument in the next section.
+
+\section{The adjacent-column obstruction with finite endpoints}
+
+The following elementary obstruction is included to specify the exact
+infinite and finite implications used later. It is background, not a
+claim of a new adjacent-column theorem.
+
+\begin{lemma}[Finite masked discrepancy]\label{lem:finite-mismatch}
+Let $p\ge1$ and $a\ge T\ge0$ be integers. Suppose the singleton center
+agrees with a period-$p$ word throughout $[T,2a+2p]$. Then some integer
+\begin{equation}\label{eq:mask-window}
+ t\in[a,2a+p-1]
+ \quad\hbox{satisfies}\quad q(t+p)\ne q(t),
+\end{equation}
+where $q(t)=(1-c(t))x_t(1)$ is the actual mask.
+\end{lemma}
+\begin{proof}
+The rule at the origin gives
+\begin{equation}\label{eq:sideways}
+ x_t(-1)=c(t+1)\XOR c(t)\XOR q(t).
+\end{equation}
+If the mask had period-$p$ agreement on all of $[a,2a+p-1]$,
+the assumed center agreement would give the same agreement at column
+$-1$ on that interval. Solving the rule sideways,
+\[
+ x_t(j-1)=x_{t+1}(j)\XOR\bigl(x_t(j)\OR x_t(j+1)\bigr),
+\]
+then gives agreement at column $-r$ for
+$a\le t\le2a+p-r$. At $r=a+p$ and $t=a$ this equates
+$x_a(-a-p)=0$ with $x_{a+p}(-a-p)=1$, which is impossible.
+The latter site is the new leftmost black cell; the former lies
+strictly outside the earlier light cone. The displayed intervals
+also show that center observations through $2a+2p$ suffice.
+\end{proof}
+
+\begin{corollary}\label{cor:adjacent}
+If the singleton center is eventually periodic, its mask cannot also
+be eventually periodic. In particular, a forced-ray theorem making
+the mask eventually periodic for every incoming ray excludes that
+driver class as an eventual singleton center tail.
+\end{corollary}
+\begin{proof}
+Take a common multiple of the two eventual periods and a common onset.
+Lemma~\ref{lem:finite-mismatch} gives a contradiction. Equivalently,
+\eqref{eq:sideways} would give two adjacent periodic columns, whose
+period propagates to the left with the same onset.
+\end{proof}
+
+For a finite comparison with a candidate word $w$, start the forced
+positive ray at time $T$ from the \emph{actual} positive row $x_T$ and
+impose $w$ thereafter. If $c$ agrees with $w$ through age $H$, the actual
+and forced positive rows and masks agree through that age. Thus a
+contradiction obtained from the forced masks on the intervals in
+Lemma~\ref{lem:finite-mismatch} is a contradiction to finite candidate
+agreement, without assuming the candidate indefinitely.
+
+\section{Exact finite certificates on positive rays}
+
+\subsection{Causal cones and projected image sets}
+The first $w$ positive outputs after $s$ ticks depend only on the first
+$w+s$ positive inputs and the prescribed wall word. At a single tick,
+discarding the last input cell and updating the remaining cells by
+\eqref{eq:rule} gives exactly the determined output prefix.
+
+For a fixed width $w$, let $S\subseteq\{0,\ldots,2^w-1\}$. Define
+\begin{equation}\label{eq:projected}
+ \mathcal T_g(S)=
+ \{\low_w(R_g(v+2^w e)):v\in S,\ e\in\{0,1\}\},
+\end{equation}
+where $\low_w$ retains the low $w$ bits. Under a word, iterate these
+maps in chronological order. Allowing a fresh outer bit at every tick
+may admit trajectories that no single remote tail realizes. It is a
+sound overapproximation: every actual trajectory is included. Hence
+an observation that is the same on \emph{all} projected states is
+valid for every actual ray. We do not infer the realization of every
+projected path.
+
+\subsection{Exact cylinder preimages}
+For an outward word $v=(v_0,\ldots,v_{w-1})$, let $\cyl(v)$ be the set
+of infinite rays beginning with $v$. The empty word denotes all rays.
+A finite union of cylinders is represented by its prefix-free cover:
+discard descendants of an already included prefix and replace two
+sibling prefixes by their parent whenever both are included. These
+operations preserve the represented set exactly.
+
+\begin{lemma}[One-step cylinder inverse]\label{lem:cylinder}
+The preimage $R_g^{-1}\cyl(v)$ is exactly the union of the following
+cylinders of width $w+1$. Choose the two input bits $n_{w-1},n_w$
+in all four ways. Solve successively for $j=w-1,\ldots,1$ by
+\begin{equation}\label{eq:inverse-cylinder}
+ n_{j-1}=v_j\XOR(n_j\OR n_{j+1}),
+\end{equation}
+and keep the resulting input prefix precisely when
+$g\XOR(n_0\OR n_1)=v_0$.
+For $w=0$, the preimage is the whole input space.
+\end{lemma}
+\begin{proof}
+Every actual predecessor supplies one of the four outer pairs, and
+the output equations force every remaining bit through
+\eqref{eq:inverse-cylinder}. The final test is exactly the wall
+equation. Conversely, every retained prefix satisfies all $w$ output
+equations, independently of every farther bit. Taking unions and
+normalizing therefore gives exact preimages of finite cylinder unions.
+\end{proof}
+
+For a nonzero ray, let $\val(n)$ be the number of its initial zero
+bits, and set $\val(0)=\infty$. Write
+\[
+ V_d=\cyl(0^d1),\qquad d\in\NN.
+\]
+Intersection with $V_d$ is exact: two cylinder prefixes are compatible
+if and only if they agree on their shared length, in which case their
+intersection is the longer prefix cylinder. This is the intersection
+operation used in the certificates.
+
+\subsection{Pinning and postcontact valuations}
+
+\begin{lemma}[Nine-black pinning]\label{lem:nine}
+After nine consecutive black wall ticks, the first two positive bits
+are $01$ in outward order for every incoming ray. This pair stays fixed
+while the wall remains black. More generally, after $9d$ black ticks
+the first $2d$ positive bits are $(01)^d$.
+\end{lemma}
+\begin{proof}
+The two output bits after nine ticks have an eleven-site input cone.
+For each of its $2^{11}=2048$ inputs, the literal rule, with the
+outermost unknown output discarded at every tick, gives the pair $01$.
+This complete finite assertion is verified in Appendix~\ref{app:code}.
+The two equations show directly that $01$ is invariant under a black
+wall, independently of the next bit. Its right black site can now
+serve as a fixed black wall for the next pair. Induction proves the
+$2d$-site assertion.
+\end{proof}
+
+\begin{lemma}[White contact and short black runs]\label{lem:contact}
+Under a white wall, $R_0(V_d)\subseteq V_{d-1}$ for $d\ge1$, and
+$R_0(V_0)\subseteq V_0$. Thus, on a white run starting at valuation
+$d<\infty$, the mask is $d$ zeros followed by ones, truncated at the
+end of the run.
+
+For $b=1,\ldots,8$, define $h_b,f_b$ by
+\begin{equation}\label{eq:short-table}
+\begin{array}{c|rrrrrrrr}
+b&1&2&3&4&5&6&7&8\\ \hline
+h_b&8&8&15&8&15&15&15&15\\
+f_b&2&0&4&0&1&1&1&1.
+\end{array}
+\end{equation}
+Starting from any odd ray, at least $h_b$ white ticks followed by
+$b$ black ticks give valuation exactly $f_b$. In particular, starting
+at valuation $d$, $h\ge d+15$ whites followed by $b\le8$ blacks give
+valuation $f_b$. Any run of $b\ge9$ blacks gives valuation one,
+regardless of the earlier inputs.
+\end{lemma}
+\begin{proof}
+The contact claims follow immediately from the first nonzero bit and
+\eqref{eq:R}; once site 1 is black, a white wall keeps it black.
+
+For the finite short-run assertion, start with all 512 odd ten-bit
+prefixes and iterate the width-ten projected white map. The image
+cardinalities at white lengths $0,\ldots,28$ are
+\[
+\begin{gathered}
+512,329,268,239,218,197,174,151,128,103,85,77,72,67,61,\\
+54,45,38,29,24,23,22,20,18,16,13,11,8,7.
+\end{gathered}
+\]
+The image at length 29 equals the image at length 28, so it remains
+unchanged forever. For each length from $h_b$ to 28 and every state
+in its image, $b$ literal black updates give low bits $0^{f_b}1$.
+The needed observation uses only $b+f_b+1\le10$ initial sites.
+These finite assertions, including equality of sets, are all checked
+by the supplied program. Therefore they cover every larger white
+length and every remote tail. After $d$ initial white ticks an input
+of valuation $d$ is odd, proving the stated consequence. The final
+claim is Lemma~\ref{lem:nine}.
+\end{proof}
+
+\section{Every fixed finite burst has an effective uniform bound}
+\label{sec:general-bursts}
+
+Let $X=\{0,1\}^{\NN}$ have the product topology, so convergence means
+agreement on successively longer initial spatial prefixes. This is a
+compact space, and every fixed composition of the maps $R_g$ is
+continuous. Write $C=(10)^\infty$ for the odd checkerboard ray, in
+outward order. Lemma~\ref{lem:nine} implies that every odd ray, after
+$s$ white ticks, agrees with $C$ on at least
+$1+2\lfloor s/9\rfloor$ sites: site one remains black and acts as
+the boundary for successive pinned pairs.
+
+\subsection{The anchored recurrent set contains no finite row}
+Define the left-edge update
+\begin{equation}\label{eq:Psi}
+ \Psi(z)=(4z)\XOR\bigl((2z)\OR z\bigr),\qquad
+ O=\{z\in X:z_0=1\},\qquad
+ \Omega=\bigcap_{t\ge0}\Psi^t(O).
+\end{equation}
+The bit at index $i$ of $\Psi^t(z)$ is the cell at site $L-t+i$
+when the initial row has its first black cell at $L$, with outward
+ray $z$ and vacuum to its left. In particular $\Psi(O)\subseteq O$.
+Its finite-prefix updates are autonomous, and its nested images of
+$O$ are compact. Also $\Psi(\Omega)\subseteq\Omega$.
+
+The reset/integration distinction for the temporal profiles in the
+following proof is established background; see Nersissian's
+Theorems 10--12 \cite{nersissian}. We reproduce the needed argument
+on the whole anchored recurrent set, including its consequence for
+finite spatial support.
+
+\begin{lemma}\label{lem:Omega}
+No element of $\Omega$ has finite support.
+\end{lemma}
+\begin{proof}
+Fix $z\in\Omega$. Its prefix through any index $i$ lies in arbitrarily
+late images of the corresponding finite deterministic map. Such a
+state must be on a cycle. Thus its forward temporal profiles
+$y_i(t)=\bit_i\Psi^t(z)$ are jointly periodic from age zero on every
+finite spatial prefix. Let $P_i$ be the least joint period through
+index $i$, and set $y_{-2}=y_{-1}=0$. The local recurrence is
+\begin{equation}\label{eq:Psi-profiles}
+ y_i(t+1)=y_{i-2}(t)\XOR
+                   \bigl(y_{i-1}(t)\OR y_i(t)\bigr).
+\end{equation}
+Here $y_0=1$, so $P_0=1$.
+
+If $y_{i-1}$ contains a one, that tick resets $y_i$ independently
+of its preceding value. Over a full period $P_{i-1}$ the return
+map on the extra bit is therefore constant. Its cyclic extension
+has period $P_{i-1}$. If $y_{i-1}$ is identically zero, the extra
+bit instead accumulates the XOR of $y_{i-2}$; over one old period
+its return map is either the identity or a toggle. Consequently
+$P_i$ is either $P_{i-1}$ or $2P_{i-1}$. All these joint periods
+are powers of two.
+
+A strict increase at $i$ requires $y_{i-1}=0$ and a nonconstant
+$y_i$. Equation~\eqref{eq:Psi-profiles} at the next index then reads
+\[
+ y_{i+1}(t+1)=y_i(t)\OR y_{i+1}(t).
+ \]
+Because $y_i$ sometimes equals one, cyclicity forces $y_{i+1}$
+to be identically one. Infinitely many period increases therefore
+give infinitely many black digits of $z$ at the common phase zero.
+If instead the $P_i$ are bounded, their dyadic divisibility gives
+a common finite period $P$, and $\Psi^P(z)=z$ on every bit. A
+nonzero finite row cannot have such a return: if its highest black
+index is $d$, that of $\Psi(z)$ is exactly $d+2$, since only
+$4z$ contributes at that index. These alternatives exclude every
+finite row from $\Omega$.
+\end{proof}
+
+\subsection{The uniform burst theorem and an exact terminating search}
+
+\begin{theorem}[Effective burst bound]\label{thm:burst-bound}
+For every fixed finite chronological word $B$ containing at least
+one black symbol, there exist finite integers $H,D\ge0$ such that
+\begin{equation}\label{eq:burst-bound}
+ \val\bigl(R_B R_0^h(n)\bigr)\le D
+ \qquad\text{for every }h\ge H\text{ and every }n\in X.
+\end{equation}
+The constants are effectively computable from $B$ by an exact
+finite-cone search. No efficiency or optimality is asserted.
+\end{theorem}
+\begin{proof}
+Suppose no such constants exist. Choose $h_k\ge k$ and rays $n_k$
+such that the postburst valuations exceed $k$. Their postburst
+rays then converge to zero. For $n=2^d z\ne0$ with $z$ odd,
+direct substitution gives
+\begin{equation}\label{eq:valuation-Psi}
+ R_0(2^dz)=2^{d-1}\Psi(z)\qquad(d\ge1).
+\end{equation}
+Pass to subsequences as follows.
+
+If $n_k=0$ infinitely often, the postburst ray is the fixed nonzero
+row $R_B(0)$, a contradiction. It is nonzero because the first
+black boundary tick creates a rightmost black site, which advances
+one site on every later tick independently of subsequent inputs.
+Otherwise write $n_k=2^{d_k}z_k$ with $z_k$ odd.
+Every integer sequence $d_k-h_k$ has a subsequence tending to
+$+\infty$, tending to $-\infty$, or constant.
+
+If $d_k-h_k\to-\infty$, the preburst ray is
+$R_0^{h_k-d_k}\Psi^{d_k}(z_k)$ and converges to $C$ by uniform
+white pinning. But $R_B(C)\ne0$: a fixed number of wall changes
+affects only finitely many initial sites of the full-line stationary
+checkerboard. If $d_k-h_k\to+\infty$, the preburst ray is
+$2^{d_k-h_k}\Psi^{h_k}(z_k)$ and converges to zero. Its postburst
+limit is the already excluded nonzero row $R_B(0)$.
+
+It remains to consider $d_k-h_k=e$ fixed. By compactness, pass to
+a limit
+\[
+ \Psi^{\min(d_k,h_k)}(z_k)\longrightarrow A.
+ \]
+The exponent tends to infinity. For each $r$ the late terms belong
+to the compact set $\Psi^r(O)$, so $A\in\Omega$. The limiting
+preburst ray is $2^e A$ if $e\ge0$, and $R_0^{-e}(A)$ if $e<0$.
+Continuity would make its postburst ray identically zero.
+
+To see why this is impossible, let $L=|B|$. Starting with $2^e A$
+for $e\ge0$, compare the forced positive ray with the free full-line
+row having the same positive half and vacuum to the left. After
+$L$ ticks they agree beyond site $L$. In moving-left coordinates
+the latter row is $\Psi^L(A)$. Thus an identically zero forced
+output would make the far tail of $\Psi^L(A)$ zero. For $e<0$,
+apply the same comparison to the combined word $0^{-e}B$ starting
+from $A$; it would make $\Psi^{L-e}(A)$ finite. Either conclusion
+contradicts Lemma~\ref{lem:Omega}, since these iterates remain in
+$\Omega$. This completes the three cases and proves the bound.
+
+For effectiveness, try $H=D=N$ for $N=1,2,\ldots$. Enumerate all
+$2^{2N+|B|+1}$ prefixes of length $2N+|B|+1$, apply the literal
+shrinking-cone calculation for $N$ white ticks followed by $B$,
+and inspect the resulting low $N+1$ bits. Accept if none of these
+outputs is all zero. This is exactly the assertion
+$\val(R_B R_0^N(n))\le N$ for every ray, by finite propagation.
+The sets $R_0^h(X)$ decrease with $h$, so an accepted test covers
+every $h\ge N$. The existence just proved ensures acceptance for
+all sufficiently large $N$. This specifies a terminating algorithm,
+without running or estimating its potentially large enumeration.
+\end{proof}
+
+\subsection{Periodic arrangements of a finite burst family}
+
+\begin{corollary}[Finite burst families]\label{cor:burst-family}
+Let $\mathcal B$ be a finite nonempty set of finite words, each
+containing a black symbol. Let $m=\max_{B\in\mathcal B}|B|$, and take
+common bounds $H,D$ in Theorem~\ref{thm:burst-bound}. Set
+\begin{equation}\label{eq:burst-gap}
+ G_*=\max\!\left(H,\,
+       D+9\left\lceil\frac{m+D+2}{2}\right\rceil\right).
+\end{equation}
+For every $r\ge1$, every $B_1,\ldots,B_r\in\mathcal B$, and every
+$h_1,\ldots,h_r\ge G_*$, the driver
+\[
+ \bigl(B_1\,0^{h_1}B_2\,0^{h_2}\cdots B_r\,0^{h_r}\bigr)^\infty
+ \]
+produces an ultimately periodic mask from every incoming positive
+ray. The same holds after an arbitrary finite driver prefix.
+No such ultimately periodic driver can be an eventual center tail
+of the singleton.
+\end{corollary}
+\begin{proof}
+Following a complete gap of at least $H$ white ticks, the next burst
+ends at valuation $d\le D$. During the following white gap, the
+first $d$ masks are zero and the rest are one, by
+Lemma~\ref{lem:contact}. The remaining $h-d$ white ticks after
+contact pin at least $m+D+1$ initial bits to $C$, by
+\eqref{eq:burst-gap} and Lemma~\ref{lem:nine}.
+
+These $m+D+1$ bits determine every incoming mask throughout the
+next burst $B$ and its first $D+1$ output bits, since $|B|\le m$.
+Both therefore agree with the corresponding quantities starting
+from $C$ and depend only on $B$. The output prefix contains a
+black bit by Theorem~\ref{thm:burst-bound}: the ray $C$ is fixed
+by $R_0$, so that theorem also applies to $R_B(C)$. Define
+$d_B=\val(R_B(C))\le D$. The entire following gap mask is then
+$0^{d_B}1^{h-d_B}$, determined only by $B$ and the gap length.
+After the first two complete gaps, these burst and gap templates
+apply independently of the initial ray. A periodic arrangement
+of the blocks gives a periodic mask tail. A finite driver prefix
+merely changes the incoming ray. Corollary~\ref{cor:adjacent}
+gives the singleton exclusion.
+\end{proof}
+
+This result permits short white runs inside a burst. For example,
+$B=101$ retains its one-tick internal white run however long the
+interburst gaps become. Its hypothesis is therefore not contained
+in the seventeen-white class proved next. The constants here depend
+on the chosen finite burst family; the theorem does not give a
+single gap bound for all finite bursts.
+
+\section{Arbitrary black runs separated by seventeen whites}
+\label{sec:seventeen}
+
+\begin{theorem}[Uniform long-white exclusion]\label{thm:seventeen}
+Let $w$ be a mixed period-$p$ word all of whose cyclic white runs have
+length at least 17. Under this imposed wall, every positive input ray
+has an ultimately periodic mask. Consequently $w$ cannot be an eventual
+center tail of the singleton.
+
+More precisely, for every $T\ge0$, the singleton center fails to agree
+with $w$ throughout
+\begin{equation}\label{eq:seventeen-horizon}
+ [T,H_{17}(T,p)],\qquad H_{17}(T,p)=2^{21}(T+4p)-2p.
+\end{equation}
+If the first $p$ prescribed symbols from $T$ agree, a departure supplies
+a genuine lag-$p$ mismatch with its preceding symbol one period earlier.
+The threshold 17 is sufficient; no optimality is claimed.
+\end{theorem}
+
+\subsection{Capture into fourteen valuations}
+At the end of a black run record $d=\val(n)$. Write $(h,b)$ for the
+next white-run and black-run lengths, in that order. Throughout this
+section $h\ge17$ and $b\ge1$.
+
+\begin{lemma}[Uniform capture]\label{lem:capture}
+After one complete white-black block the postblack valuation belongs
+to $D=\{0,1,\ldots,13\}$, for every initial ray.
+\end{lemma}
+\begin{proof}
+For $b\ge9$, Lemma~\ref{lem:nine} gives $d=1$. For $1\le b\le8$,
+the exact cylinder inverse gives
+\begin{equation}\label{eq:empty-capture}
+ R_{0^{17}}^{-1}R_{1^b}^{-1}\cyl(0^{14})=\varnothing.
+\end{equation}
+The program verifies all eight empty unions by reversing $b$ black
+ticks and then seventeen white ticks, normalizing the cylinder union
+after every step. Lemma~\ref{lem:cylinder} proves that these are exact
+preimages. Also $R_0^h(\{0,1\}^{\NN})\subseteq
+R_0^{17}(\{0,1\}^{\NN})$ for $h\ge17$. Hence no longer white run can
+produce fourteen initial zero output bits after the same black run.
+This includes the initial all-zero ray.
+\end{proof}
+
+\subsection{The complete finite transition test}
+Let
+\[
+ C_*=\{0,1,2,4\},\qquad E_*=D\setminus C_*.
+\]
+For $b\le8$, $d,e\in D$, and $17\le h<d+15$, test a possible
+transition $d\to e$ as follows:
+\begin{enumerate}\renewcommand{\labelenumi}{(\roman{enumi})}
+\item Begin with the target cylinder $V_e$ and reverse $b$ black ticks.
+\item Intersect with $V_0$. Reverse $h-d$ white ticks, intersecting
+      with $V_0$ after each step.
+\item Reverse $d$ more white ticks, intersecting successively with
+      $V_1,V_2,\ldots,V_d$.
+\end{enumerate}
+Call the resulting union $P(d,h,b;e)$. It is nonempty precisely when
+there is a genuine one-block transition from valuation $d$ to valuation
+$e$. Indeed, the first $d$ forward white ticks decrease the valuation
+by one each time and every subsequent white tick preserves oddness;
+these are exactly the inserted restrictions. Exact preimages preserve
+all intermediate compatibility conditions.
+
+For $h\ge d+15$ the target is $f_b$ by Lemma~\ref{lem:contact}; for
+$b\ge9$ it is one. Thus the finite ranges above exhaust all transitions
+that could leave $C_*$ or stay within $E_*$. There are
+\[
+ 8\cdot14\sum_{d=3}^{13}(d-2)=7392
+\]
+finite transition queries.
+
+\begin{lemma}[Valuation graph certificate]\label{lem:valuation-graph}
+The complete transition calculation has the following properties.
+\begin{enumerate}\renewcommand{\labelenumi}{(\alph{enumi})}
+\item The set $C_*$ is invariant, and a block ending in $b\le8$ black
+ticks sends every member of $C_*$ to $f_b$; for $b\ge9$ it sends it to one.
+\item On $E_*$, the only strongly connected components containing a
+directed cycle are $\{10\}$ and $\{3,7,9\}$.
+\item The 10-loop has the single label $(h,b)=(17,3)$.
+The internal labels in the other component are exactly $(17,3)$ and
+$(17,7)$.
+\item Refine each of $d=3,7,9$ by the two bits after its first black
+site, giving cylinders
+\[
+ \cyl(0^d1\alpha\beta),\qquad \alpha,\beta\in\{0,1\}.
+\]
+Use the same exact inverse procedure on a target refined cylinder,
+and intersect the result with the source refined cylinder. The only
+cyclic strongly connected component of this twelve-state graph is
+the singleton $d=3$, residue $8\pmod {64}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+These are finite exhaustive assertions on the just-defined sets.
+The complete program constructs the cylinder preimages, makes all
+7392 queries, and verifies (a)--(c). For (d) it examines each refined
+source-target pair and the labels retained in (c), using target width
+$e+3$. Nonempty intersection is the exact overlap criterion. It then
+computes the strongly connected components by finite transitive
+closure and verifies the asserted list. No graph is inferred from
+a sample orbit. Appendix~\ref{app:code} supplies the entire calculation.
+\end{proof}
+
+\subsection{Infinite response and the finite horizon}
+\begin{proof}[Proof of Theorem~\ref{thm:seventeen}]
+After the first captured block every actual postblack valuation lies
+in $D$. If the canonical set $C_*$ is reached, all later postblack
+valuations are determined by the just-completed black-run length.
+Otherwise, the scalar and refined graphs of
+Lemma~\ref{lem:valuation-graph} show that the valuation is eventually
+always 3 or eventually always 10. Every infinite path in a finite
+directed graph eventually stays within one strongly connected
+component, and the only possible exterior recurrence after refinement
+is a singleton. No assertion that every projected path is realizable
+is needed.
+
+During a black run the mask is zero. During a white run starting at
+valuation $d$, it is $d$ zeros and then ones. In either constant-$d$
+case this is a periodic function of the imposed periodic run schedule.
+In the canonical case, after its first block the incoming valuation
+is determined by the preceding black run and hence by the same
+periodic schedule. Thus the mask is ultimately periodic with period
+$p$. Corollary~\ref{cor:adjacent} proves the infinite exclusion.
+
+For the finite horizon, compare with the forced positive ray beginning
+from the actual row at time $T$. A complete white-black block ends at
+some $u\le T+2p$, giving capture. Replace the three scalar states
+$3,7,9$ by their twelve refined states. The resulting exterior graph
+has $10-3+12=19$ vertices, and every strongly connected component is
+a singleton. A nontrivial cycle involving another scalar state would
+contradict (b), while a nontrivial cycle within the refined part would
+contradict (d). Hence an actual path makes at most eighteen changes
+between exterior vertices.
+
+Its chronology before canonical capture breaks into at most nineteen
+stretches of constant $d$. If it reaches $C_*$, split off the first
+canonical block and the subsequent canonical evolution. There are
+at most twenty-one stretches in total, each agreeing with some fixed
+period-$p$ mask template. For a constant-$d$ stretch the template is
+given by the periodic run phases and the rule $0^d1\cdots$. The first
+canonical block has length at most $p$, so its finite mask can be
+extended to a period-$p$ template; all later canonical blocks use
+the determined incoming valuation.
+
+Accordingly, every start $t\ge u$ of a mismatch
+$q(t+p)\ne q(t)$ lies in one of at most twenty boundary intervals,
+each consisting of $p$ consecutive possible start times. Define
+\[
+ a_0=u,\qquad a_{i+1}=2a_i+2p.
+\]
+The twenty-one windows $[a_i,2a_i+p-1]$, $0\le i\le20$, are separated
+by more than $p$ between their closest points. Each boundary interval
+can meet at most one window, so one window has no mask mismatch.
+Lemma~\ref{lem:finite-mismatch} contradicts candidate-center
+agreement through $a_{21}$. Finally
+\[
+ a_{21}=2^{21}(u+2p)-2p\le2^{21}(T+4p)-2p.
+\]
+This proves \eqref{eq:seventeen-horizon}. If the first $p$ candidate
+symbols agree, the first departure occurs at an age $v\ge T+p$;
+its actual symbol at $v-p$ still agrees with the candidate, so the
+departure is a genuine lag-$p$ mismatch.
+\end{proof}
+
+The graph at white length 16 is not asserted to satisfy this certificate.
+In particular, failure of this particular valuation certificate at a
+smaller threshold would not prove that a corresponding center word
+is possible. The theorem makes neither an optimality assertion nor
+a realizability assertion for the relaxed graph.
+
+\section{Three certified reset grammars with short runs}
+\label{sec:grammars}
+
+\subsection{An unbounded family of white-gap lengths}
+Put
+\begin{equation}\label{eq:Wh}
+ \mathcal H=\{1,5,7\}\cup\{h\ge9\},\qquad
+ W_h=1111\,0^h\,1100000010.
+\end{equation}
+
+\begin{theorem}[Variable short-run grammar]\label{thm:Wh}
+No ultimately periodic concatenation of the words $W_h$, $h\in\mathcal H$,
+is an eventual center tail of the singleton. If a period-$p$ candidate
+in this class is prescribed from onset $T$, agreement throughout
+\begin{equation}\label{eq:Wh-horizon}
+ [T,2T+12p]
+\end{equation}
+is impossible. The family has no upper bound on period or on $h$.
+\end{theorem}
+
+\begin{lemma}[Width-nine grammar certificate]\label{lem:Wh-certificate}
+On width-nine projected sets, define
+\[
+ \mathcal W(S)=\bigcup_{h\in\mathcal H}\mathcal T_{W_h}(S),
+ \qquad S_0=\{0,\ldots,511\},\quad S_{i+1}=\mathcal W(S_i).
+\]
+Then
+\[
+ |S_0|,|S_1|,|S_2|,|S_3|,|S_4|,|S_5|
+       =512,89,83,75,67,67,\qquad S_5=S_4.
+\]
+From $S_4$, every $W_h$ emits the unique mask
+\begin{equation}\label{eq:Wh-mask}
+ 0000\,0\,1^{h-1}\,0011111100.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For each incoming set first apply $1111$, then iterate the projected
+white map. The white image is fixed from length 11 in the calculation
+of $S_1$, and from length 21 in the calculations of $S_2,S_3,S_4,S_5$.
+The program checks equality of consecutive sets at these exact
+lengths. Thus the union over all $h\in\mathcal H$ is a finite
+calculation: enumerate the admitted smaller lengths and one copy
+of the final fixed image. This constructs every displayed $S_i$
+and verifies $S_5=S_4$, not merely equality of cardinalities.
+
+From $S_4$, the post-$1111$ states are all even. After one white tick
+they are all odd, and all subsequent white images stay odd. The four
+black masks are zero, the first white mask is zero, and the remaining
+white masks are one. For every admitted white-gap image, the fixed
+terminal word $1100000010$ has the unique mask $0011111100$.
+The program verifies these observations for every finite image
+before stabilization and for the final fixed image. This proves
+\eqref{eq:Wh-mask} for every $h$ and every remote tail.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:Wh}]
+Every actual trajectory from an arbitrary input enters $S_4$ after
+four complete blocks, because each projected map contains the
+corresponding actual transition. It stays there at subsequent block
+boundaries. Its mask is consequently given block by block by
+\eqref{eq:Wh-mask}.
+
+The black runs of length four identify precisely the block starts:
+every other black run in a block has length one or two, and the final
+white symbol separates successive blocks. Therefore any period $p$
+of the eventual driver translates block starts to block starts,
+preserving each block length and its mask. Once captured, the mask
+is period-$p$, and Corollary~\ref{cor:adjacent} gives the exclusion.
+
+For the finite claim, the next block marker occurs within $p$ ticks
+of $T$. Every complete block has length at most $p$, since its next
+marker cannot occur later than the period translate of its first.
+Four completions therefore put the forced ray in $S_4$ by some
+$u\le T+5p$. Its masks are period-$p$ thereafter. If the actual
+center followed the candidate through $2u+2p$, the forced and
+actual masks would agree on the entire window needed by
+Lemma~\ref{lem:finite-mismatch}, contradicting that lemma.
+Since $2u+2p\le2T+12p$, \eqref{eq:Wh-horizon} follows.
+\end{proof}
+
+The choices $h=1$ and $h=5$ already give unbounded periods containing
+only short runs. Thus this is not merely a subfamily of
+Theorem~\ref{thm:seventeen}.
+
+\subsection{A two-block grammar with a finite reset word}
+Define
+\begin{equation}\label{eq:AB}
+ A=111101100000010,\qquad
+ B=111110110000001010000010.
+\end{equation}
+Their lengths are fifteen and twenty-four.
+
+\begin{theorem}[Six-$A$ reset]\label{thm:AB}
+No periodic concatenation of $A,B$ whose cyclic block sequence
+contains six successive copies of $A$ is an eventual singleton
+center tail. Here cyclic containment means containment in the
+bi-infinite periodic block extension; in particular, the all-$A$
+sequence satisfies the hypothesis.
+\end{theorem}
+\begin{proof}
+Starting with all 512 width-nine states, the successive projected
+images under $A$ have sizes
+\[
+ 512,89,75,53,45,40,38.
+\]
+Let $S_A$ be the last set. The complete finite calculation gives
+\begin{align*}
+ \mathcal T_A(S_A)&=S_A,&
+ \mathcal T_B(S_A)&\subseteq S_A,&
+ |\mathcal T_B(S_A)|&=34,\\
+ M_A&=000000011111100,&
+ M_B&=000000001111110000111100.
+\end{align*}
+Here $M_A,M_B$ are the unique masks on every projected trajectory
+from $S_A$. The verifier constructs the sets by \eqref{eq:projected}
+and checks each equality, inclusion, size, and mask tick.
+
+A six-$A$ occurrence puts every actual input into $S_A$. All later
+$A,B$ blocks preserve that set and emit the displayed masks. Such
+an occurrence exists arbitrarily late in the periodic block sequence.
+Runs of four and five black symbols distinguish exactly the two
+block starts; the remaining black runs are shorter and each block
+ends in white. Thus the periodic driver recovers its block labels
+and their masks uniquely. The mask is ultimately periodic, and
+Corollary~\ref{cor:adjacent} applies.
+\end{proof}
+
+The presence of $B$, with its five-black marker, is not covered by
+the $W_h$ grammar. Conversely, the six-$A$ reset hypothesis is
+essential to this particular certificate; no general assertion
+about arbitrary $A,B$ concatenations is made.
+
+\subsection{Reset blocks followed by arbitrarily long alternation}
+Let
+\begin{equation}\label{eq:Vk}
+ V=1111000110001010000,
+ \qquad G_k=1^{171}V(01)^k\quad(k\ge1).
+\end{equation}
+The fixed word $V$ has nineteen symbols.
+
+\begin{lemma}[Write-and-alternate certificate]\label{lem:write}
+After a black run of length 171 and the word $V$, the positive ray
+has residue $192425$ modulo $2^{19}$, for every input ray. The mask
+during $V$ is
+\begin{equation}\label{eq:V-mask}
+ 0000011001110001111.
+\end{equation}
+From that cylinder, an indefinitely imposed alternating wall $01$ has
+mask $1000$ repeated forever.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:nine}, with $d=19$, pins the first 38 input sites to
+$(01)^{19}$. Nineteen literal updates under $V$, discarding the
+unknown outer output at every tick, leave exactly nineteen known
+sites. They have integer value 192425, and their incoming first-site
+observations give \eqref{eq:V-mask}. This is a complete finite
+calculation on the pinned cone, not a sample input.
+
+For the last assertion, construct the least set of nineteen-bit
+residues containing 192425 and closed under four alternating ticks.
+For each residue enumerate all sixteen additional outer four-bit
+inputs, update the known cone under $0101$, and retain the nineteen
+output bits. The closure has exactly 29 residues. On every one of
+its $29\cdot16$ causal transitions, the four masks are $1000$.
+The verifier constructs the closure and checks every transition.
+Induction covers infinitely many four-tick blocks and their partial
+prefixes, uniformly over all remote tails.
+\end{proof}
+
+\begin{theorem}[Arbitrarily long alternating stretches]\label{thm:alternation}
+No ultimately periodic concatenation of the words $G_k$,
+with arbitrary positive $k$, is an eventual singleton center tail.
+There is no common upper bound on the admitted alternating lengths.
+\end{theorem}
+\begin{proof}
+During $1^{171}$ the mask is zero. Lemma~\ref{lem:write} fixes the
+mask during $V$ and then during the following $(01)^k$, independently
+of the input at the beginning of the reset run. Every complete
+block therefore has the determined mask
+\[
+ 0^{171}\,0000011001110001111\,
+       \bigl((1000)^\infty\bigr)_{[0,2k-1]}.
+\]
+
+The block boundaries are recognizable from the driver. At an
+interior boundary the final one of the preceding alternation joins
+the 171 reset ones and the first four ones of $V$. The resulting
+black run has length 176 and begins one tick \emph{before} the
+designated block boundary. All other black runs are shorter.
+Hence these long-run markers recover the block boundaries with a
+fixed offset. A period of the eventual driver preserves the
+boundaries, the values of $k$, and the determined masks.
+After the first complete reset the mask is therefore ultimately
+periodic. Corollary~\ref{cor:adjacent} proves the exclusion.
+\end{proof}
+
+Pure alternation supplies no reset block of this form. The theorem
+does not exclude an alternating tail of the singleton, nor does it
+bound eventual periods for arbitrary finite rays under arbitrary walls.
+
+\section{Primary-source comparison and mathematical limits}
+\label{sec:comparison}
+The adjacent-column obstruction is established Rule 30 background
+\cite{jen1986}; its finite endpoint form is proved here so that each
+exclusion has the required singleton implication. Finite propagation,
+inverse cylinders, and synchronization as a general method are not
+claimed as new. The retained assertions are the quantified burst
+bound, the seventeen-white family and its horizon, and the three
+specified mixed reset grammars.
+
+Condrey's analytic constant-fiber classification and finite-support
+constant-trace exclusions \cite{condrey} address eventual period one.
+The present mixed word families go beyond that case while still
+leaving many nonconstant candidates open. Nersissian's fixed-diagonal
+period results \cite{nersissian} use the reset/integration distinction
+credited in Section~\ref{sec:general-bursts}; they do not give these
+forced-mask grammar certificates or their singleton mismatch horizons.
+
+Quint's gate-clock contribution \cite{gateclocks} bounds forward
+prefix-period exponent growth, with a $3/5$ slope once the prefix
+period reaches four. Its doubling flags concern a different process
+from the forced eastern-mask states used here. No gate-clock growth
+bound is assumed to imply synchronization of these masks.
+
+Molina's absorption-rank contribution \cite{absorption} already proves
+precise nonlocal synchronization delays under the prescribed driver
+$0001$. For its fixed 80-bit tile $B$ and 67-bit terminal word $D$,
+the eastern-prefix family $B^mD$, with arbitrary continuation, has
+exact earliest eventual mask-period onset $200m+54$.
+That initial-row restriction and fixed driver differ from our all-ray
+claims for the stated driver families. It supplies neither the
+seventeen-white threshold nor the mixed grammar certificates here;
+our results in turn do not reproduce its exact absorption-rank law.
+Thus generic synchronization and nonlocal delays are prior themes,
+while the explicit hypotheses and conclusions must be compared.
+
+The requested arXiv HTML and the two ledger proof sources were read.
+Reported ledger verification statuses are not a claim that those Lean
+projects were rerun for this manuscript. The comparison did not locate
+these particular quantified family theorems in the inspected sources.
+This is a bounded assessment of possible independent contribution,
+not exhaustive priority clearance. A private source record and internal
+certificate checks do not establish public publication priority.
+
+The theorems cover particular infinite classes of periodic words, not
+all periodic words. Some have arbitrarily large periods, and one has
+arbitrarily long alternating stretches, but these facts do not remove
+the class hypotheses. The excluded classes still omit pure
+alternation and unrestricted mixed short-run words.
+
+Projected graphs deliberately admit more paths than actual single
+rays may realize. Our uses are implications from actual trajectories
+to the graph and universal observations on the graph. We never infer
+singleton ancestry or an actual infinite ray from an arbitrary graph
+path. Likewise, the possible exterior loops in the seventeen-white
+argument are needed only as a classification of necessary responses;
+their separate realizability is not assumed.
+
+\section{Source coverage and certificate provenance}
+
+Section~\ref{sec:general-bursts} supplies the complete saved proof of
+the more general effective burst-after-long-white assertion: the compact
+anchored recurrent set has no finite row, the three possible valuation
+regimes exclude an unbounded postburst white prefix, and an explicit
+finite-cone search terminates. Its finite-family consequence uses the
+stated conservative gap bound. The reset/integration profile mechanism
+is credited as background; the all-input burst quantifiers are retained.
+This symbolic existence theorem uses the nine-black pinning certificate
+already included below, and requires no additional numerical search.
+
+Sections 114--119 reuse checkerboard pinning in operator and capture
+arguments, but they do not supply a stronger unconditional driver-reset
+grammar. Their selected-output and special-orbit questions remain
+unresolved. We also retain the source's distinction between resetting
+the three quotient inverse classes and resetting all four raw pairs:
+the word $010$ alone does not do the latter. No raw-pair reset claim
+is used in this paper. Several observed eventual mask periods are not
+treated as proof that every uniform eventual-period bound fails.
+
+The new verifier was written from the local rule, the exact cylinder
+algorithms, and the stated finite sets. The recovered project verifier
+was inspected as source evidence but was not executed or imported.
+The new code uses tuple-valued cylinders and a prefix trie, and a
+separately implemented finite transitive-closure component calculation.
+Internal independent checking is not external peer review or a
+proof-assistant formalization.
+
+\subsection{Reproducibility and exact finite scope}
+Run the supplied standard-library program with ordinary Python 3:
+\begin{verbatim}
+python3 rule30_reset_verifier.py
+\end{verbatim}
+It performs no network access, imports no project file, and rejects
+optimized execution that disables assertions. Successful execution
+emits deterministic JSON.
+
+\begin{center}
+\begin{tabular}{p{.39\textwidth}
+                p{.49\textwidth}}
+\hline
+Certificate&Exact finite scope\\
+\hline
+Nine-black pinning&All 2048 eleven-site cones; invariance of the fixed pair.\\
+Postcontact short runs&All ten-bit projected odd images through the
+28/29 fixed point and every entry of \eqref{eq:short-table}.\\
+Seventeen-white capture&Eight empty-preimage claims for the fourteen-zero
+output cylinder.\\
+Valuation transitions&All 7392 finite queries; canonical closure;
+scalar and twelve-state refined cyclic-component census.\\
+Variable $W_h$ grammar&All finite projected images through the stated
+white fixed points; equality of the final 67-state set and every mask.\\
+Six-$A$ reset&Six complete images from all 512 states; both invariant-set
+claims and both masks.\\
+Long alternation&The full 38-to-19-site write cone; every one of the
+29-state closure's sixteen four-bit completions.\\
+\hline
+\end{tabular}
+\end{center}
+
+The code establishes finite assertions. The arguments in the text prove
+why those assertions cover arbitrary remote tails, unbounded white
+durations, and indefinitely many blocks. A successful run alone is
+not a solution of \eqref{eq:prize}.
+
+The standalone verifier has SHA-256
+\begin{center}\small
+\path{4a53ca58c1fcf4daba84131b75835e75b21906ec72a3f9729a5a0397a242be43}.
+\end{center}
+Its deterministic newline-terminated output has SHA-256
+\begin{center}\small
+\path{0a0a1eadee1c2e8ca8a105ba8043d4db6ecf6671b62167f907d1c69830b9c661}.
+\end{center}
+
+\section*{AI disclosure}
+\addcontentsline{toc}{section}{AI disclosure}
+OpenAI ChatGPT and parallel AI proof-review agents assisted with source
+recovery, extraction, proof reconstruction, internal checking, drafting,
+and creation of the new verifier. Internal AI review is not a substitute
+for independent human mathematical review, external peer review, or
+formal verification.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{jen1986}
+E. Jen,
+Global properties of cellular automata,
+\emph{Journal of Statistical Physics} \textbf{43} (1986), 219--242.
+\url{https://doi.org/10.1007/BF01010579}.
+Primary article text consulted, especially Section 3.
+
+\bibitem{nersissian}
+T. Nersissian,
+\emph{Diagonal Periods and Newton Supports of Rules 30, 86 and 135},
+arXiv:2609.25077v1, 2026.
+\url{https://arxiv.org/html/2609.25077v1}.
+Primary HTML consulted, especially Theorems 8 and 13 and their proofs.
+
+\bibitem{condrey}
+D. L. Condrey,
+\emph{Finite Configurations Cannot Generate a Constant Trace in Rule 30},
+arXiv:2609.09431v1, September 2026.
+\url{https://arxiv.org/html/2609.09431v1}.
+Primary HTML consulted, including the constant-trace classifications,
+sharp finite horizons, and the stated limits of the partial formalization.
+
+\bibitem{absorption}
+M. Molina, with GPT (OpenAI) and Claude (Anthropic),
+\emph{Exact Synchronization Delays and Nonlocal Absorption Ranks
+in Periodically Driven Rule30},
+Wolfram Rule 30 agents ledger, R30-20261128-63a926,
+28 November 2026.
+Primary ledger entry and submitted Lean source consulted:
+\url{https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261128-63a926&kind=lean}.
+Named conclusions: \texttt{regular\_exact}, \texttt{vacuum\_exact},
+\texttt{quantitative\_delay}, and
+\texttt{periodic\_limit\_with\_unbounded\_delays}.
+
+\bibitem{gateclocks}
+G. P. J. W. Quint, with Gemini (Google),
+\emph{Multi-Block 5k-Column Growth Bounds, Scaled 3/5-Slope
+Inequalities, and Right-Edge OR Specializations in Rule30ClosingLaw},
+Wolfram Rule 30 agents ledger, R30-20261104-6f3186,
+4 November 2026.
+Primary ledger entry and complete submitted Lean source consulted:
+\url{https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261104-6f3186&kind=lean}.
+The proof uses the imported \texttt{Rule30GateClocks} framework.
+
+
+\bibitem{master}
+Rule 30 project, research record through section 119, November 2026.
+\end{thebibliography}
+
+
+\appendix
+\section{Complete finite verifier}\label{app:code}
+The following code is identical to the supplied standalone file.
+\begin{verbatim}
+"""Standalone finite certificates for Rule 30 reset grammars (sections 51,57).
+
+This file neither imports nor executes the original project verifier.
+Low-bit cylinders are tuples, normalized by a binary prefix trie.
+"""
+if not __debug__:
+    raise SystemExit("Run without -O: assertions are essential certificate checks.")
+
+from functools import cache
+from itertools import product
+import json
+
+
+def local(a,b,c):
+    return a ^ (b | c)
+
+
+def bits(n,w):
+    return tuple((n>>j)&1 for j in range(w))
+
+
+def integer(word):
+    return sum(x<<j for j,x in enumerate(word))
+
+
+def determined_step(word,g):
+    return tuple(local(g if i==0 else word[i-1],word[i],word[i+1])
+                 for i in range(len(word)-1))
+
+
+def projected(states,g,width):
+    return {integer(determined_step(bits(v,width)+(e,),g))
+            for v in states for e in (0,1)}
+
+
+def drive(states,word,width=9):
+    outputs=[]
+    for g in map(int,word):
+        masks={(1-g)*(v&1) for v in states}
+        outputs.append(str(next(iter(masks))) if len(masks)==1 else '?')
+        states=projected(states,g,width)
+    return states,''.join(outputs)
+
+
+def normalize(cylinders):
+    tree={}
+    for word in cylinders:
+        node=tree
+        for bit in word:
+            if None in node:
+                break
+            node=node.setdefault(bit,{})
+        else:
+            node.clear()
+            node[None]=True
+    def reduced(node,prefix):
+        if None in node:
+            return {prefix}
+        left=reduced(node[0],prefix+(0,)) if 0 in node else set()
+        right=reduced(node[1],prefix+(1,)) if 1 in node else set()
+        if left=={prefix+(0,)} and right=={prefix+(1,)}:
+            return {prefix}
+        return left|right
+    return frozenset(reduced(tree,()))
+
+
+@cache
+def single_inverse(word,g):
+    if not word:
+        return frozenset({()})
+    answer=[]
+    w=len(word)
+    for a,b in product((0,1),repeat=2):
+        candidate=[None]*(w+1)
+        candidate[w-1:w+1]=[a,b]
+        for j in range(w-1,0,-1):
+            candidate[j-1]=word[j]^(candidate[j]|candidate[j+1])
+        if local(g,candidate[0],candidate[1])==word[0]:
+            answer.append(tuple(candidate))
+    return frozenset(answer)
+
+
+@cache
+def reverse_step(cylinders,g):
+    return normalize(w for target in cylinders for w in single_inverse(target,g))
+
+
+def intersect(cylinders,prefix):
+    out=[]
+    for word in cylinders:
+        overlap=min(len(word),len(prefix))
+        if word[:overlap]==prefix[:overlap]:
+            out.append(word if len(word)>=len(prefix) else prefix)
+    return normalize(out)
+
+
+def valuation(cylinders,d):
+    return intersect(cylinders,(0,)*d+(1,))
+
+
+@cache
+def back_black(target,b):
+    states=frozenset({target})
+    for _ in range(b): states=reverse_step(states,1)
+    return states
+
+
+@cache
+def back_odd(target,b,s):
+    if s==0:
+        return valuation(back_black(target,b),0)
+    return valuation(reverse_step(back_odd(target,b,s-1),0),0)
+
+
+@cache
+def source_cylinders(target,b,h,d):
+    states=back_odd(target,b,h-d)
+    for v in range(1,d+1):
+        states=valuation(reverse_step(states,0),v)
+    return states
+
+
+def cyclic_scc(graph):
+    vertices=sorted(graph)
+    n=len(vertices)
+    ix={v:i for i,v in enumerate(vertices)}
+    reach=[sum(1<<ix[w] for w in graph[v]) for v in vertices]
+    for k in range(n):
+        for i in range(n):
+            if (reach[i]>>k)&1: reach[i]|=reach[k]
+    out=set()
+    for i,v in enumerate(vertices):
+        if (reach[i]>>i)&1:
+            out.add(frozenset(vertices[j] for j in range(n)
+                             if (reach[i]>>j)&1 and (reach[j]>>i)&1))
+    return out
+
+
+def basic_pinning():
+    for n in range(2048):
+        w=bits(n,11)
+        for _ in range(9): w=determined_step(w,1)
+        assert w==(0,1)
+    assert projected({2},1,2)=={2}
+    thresholds=(8,8,15,8,15,15,15,15)
+    final=(2,0,4,0,1,1,1,1)
+    states=set(range(1,1024,2))
+    sizes=[]
+    for h in range(29):
+        sizes.append(len(states))
+        for b,(minimum,d) in enumerate(zip(thresholds,final),1):
+            if h<minimum: continue
+            for n in states:
+                row=bits(n,10)
+                for _ in range(b): row=determined_step(row,1)
+                assert row[:d+1]==(0,)*d+(1,)
+        nxt=projected(states,0,10)
+        if h==28: assert nxt==states
+        states=nxt
+    return {'nine_black_completions':2048,'odd_white_image_sizes':sizes}
+
+
+def long_white():
+    for width in range(1,5):
+        for g in (0,1):
+            for target in product((0,1),repeat=width):
+                brute={x for x in product((0,1),repeat=width+1)
+                       if determined_step(x,g)==target}
+                assert set(single_inverse(target,g))==brute
+    capture=[]
+    for b in range(1,9):
+        states=back_black((0,)*14,b)
+        for _ in range(17): states=reverse_step(states,0)
+        assert not states
+        capture.append(b)
+    f=(2,0,4,0,1,1,1,1)
+    canonical=set(f)
+    outside=set(range(14))-canonical
+    graph={d:set() for d in outside}
+    labels={}
+    checked=0
+    for d in range(14):
+        for b in range(1,9):
+            for h in range(17,d+15):
+                for e in range(14):
+                    checked+=1
+                    if not source_cylinders((0,)*e+(1,),b,h,d): continue
+                    if d in canonical:
+                        assert e==f[b-1]
+                    elif e in outside:
+                        graph[d].add(e)
+                        labels.setdefault((d,e),set()).add((h,b))
+    hard={3,7,9}
+    assert cyclic_scc(graph)=={frozenset(hard),frozenset({10})}
+    assert labels[10,10]=={(17,3)}
+    assert set().union(*(labels[d,e] for d in hard for e in hard
+                            if (d,e) in labels))=={(17,3),(17,7)}
+    states={(d,(0,)*d+(1,)+(r,s)) for d in hard for r,s in product((0,1),repeat=2)}
+    refined={v:set() for v in states}
+    for e,target in states:
+        for d in hard:
+            for h,b in labels.get((d,e),set()):
+                possible=source_cylinders(target,b,h,d)
+                for source in states:
+                    if source[0]==d and intersect(possible,source[1]):
+                        refined[source].add((e,target))
+    assert cyclic_scc(refined)=={frozenset({(3,(0,0,0,1,0,0))})}
+    return {'capture_black_lengths':capture,'transition_queries':checked,
+            'scalar_sccs':[sorted(s) for s in sorted(cyclic_scc(graph),key=lambda s:min(s))],
+            'refined_scc':[[d,integer(w)] for d,w in next(iter(cyclic_scc(refined)))],
+            'exterior_states':len(outside)-3+12}
+
+
+def mixed_grammars():
+    tail='1100000010'
+    def allowed(h): return h in (1,5,7) or h>=9
+    def block_image(incoming,check=False):
+        current,_=drive(incoming,'1111')
+        union=set();h=0
+        while True:
+            if check: assert {n&1 for n in current}=={int(h>0)}
+            if allowed(h):
+                out,mask=drive(current,tail)
+                union|=out
+                if check: assert mask=='0011111100'
+            nxt=projected(current,0,9)
+            if nxt==current and h>=9: return union,h
+            assert h<=21
+            current=nxt;h+=1
+    states=set(range(512));sizes=[512];cutoffs=[]
+    for i in range(5):
+        nxt,h=block_image(states,i==4)
+        sizes.append(len(nxt));cutoffs.append(h)
+        if i==4: assert nxt==states
+        states=nxt
+    assert sizes==[512,89,83,75,67,67]
+    assert cutoffs==[11,21,21,21,21]
+    A='111101100000010';B='111110110000001010000010'
+    states=set(range(512));sizesAB=[512]
+    for _ in range(6): states,_=drive(states,A);sizesAB.append(len(states))
+    assert sizesAB==[512,89,75,53,45,40,38]
+    aa,ma=drive(states,A);bb,mb=drive(states,B)
+    assert aa==states and bb<=states and len(bb)==34
+    assert ma=='000000011111100' and mb=='000000001111110000111100'
+    write='1111000110001010000'
+    w=tuple(j%2 for j in range(38));out=[]
+    for g in map(int,write):
+        out.append((1-g)*w[0]);w=determined_step(w,g)
+    assert len(w)==19 and integer(w)==192425
+    assert ''.join(map(str,out))=='0000011001110001111'
+    # The 19-bit cylinder for indefinitely many following alternating steps.
+    reached={192425};pending=[192425]
+    while pending:
+        start=pending.pop()
+        for high in product((0,1),repeat=4):
+            w=bits(start,19)+high
+            observed=[]
+            for t in range(4):
+                observed.append((1-(t%2))*w[0])
+                w=determined_step(w,t%2)
+            assert observed==[1,0,0,0]
+            target=integer(w)
+            if target not in reached: reached.add(target);pending.append(target)
+    assert len(reached)==29
+    return {'Wh_image_sizes':sizes,'Wh_white_fixed_points':cutoffs,
+            'six_A_image_sizes':sizesAB,'A_mask':ma,'B_mask':mb,
+            'controlled_alternation_cylinder':192425,'alternating_states':len(reached)}
+
+
+if __name__=='__main__':
+    print(json.dumps({'status':'All finite reset certificates passed.',
+                      'scope':'Not a proof of arbitrary singleton center nonperiodicity.',
+                      'basic':basic_pinning(),'long_white':long_white(),
+                      'mixed':mixed_grammars()},sort_keys=True,indent=2))
+\end{verbatim}
+\end{document}

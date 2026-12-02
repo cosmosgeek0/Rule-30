@@ -3,14 +3,11 @@
 \usepackage{lmodern}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
-
 \usepackage{microtype}
 \usepackage{xcolor}
-
-
 \usepackage{hyperref}
 \hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,
-  urlcolor=blue!45!black,pdftitle={Inverse spatial periods and nonlocal return decisions in Rule 30},
+  urlcolor=blue!45!black,pdftitle={Inverse spatial periods, nonlocal returns, and white-wall capture in Rule 30},
   pdfauthor={admin@cosmosgeek.org; b321014@iiit-bh.ac.in}}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
@@ -32,25 +29,27 @@
 \newcommand{\Aconst}{65536}
 \DeclareMathOperator{\im}{im}
 \setlength{\emergencystretch}{2em}
-\title{Inverse spatial periods and nonlocal\\return decisions in Rule 30}
+\title{Inverse spatial periods, nonlocal returns,\\and white-wall capture in Rule 30}
 \author{\texttt{admin@cosmosgeek.org}\\
         \texttt{b321014@iiit-bh.ac.in}}
-\date{2 December 2026\\[3pt]\small Working paper}
+\date{2 December 2026\\[3pt]\small Expanded working paper}
 
+\setlength{\emergencystretch}{4em}
+\renewcommand{\labelitemi}{\ensuremath{\bullet}}
 \renewcommand{\ttdefault}{\rmdefault}
 \ifdefined\XeTeXversion
   \suppressfontnotfounderror=1
-  \font\listfont="Menlo" at 7.6pt
-  \ifx\listfont\nullfont\font\listfont="Latin Modern Mono" at 7.6pt\fi
+  \font\listfont="Menlo" at 7.8pt
+  \ifx\listfont\nullfont\font\listfont="Latin Modern Mono" at 7.8pt\fi
   \suppressfontnotfounderror=0
   \ifx\listfont\nullfont\else
-  \makeatletter\def\verbatim@font{\listfont}\makeatother
+    \makeatletter\def\verbatim@font{\listfont}\makeatother
   \fi
 \fi
 \begin{document}
 \maketitle
 \begin{abstract}
-We reconstruct two related consequences of the spatial inverse transducer
+We reconstruct related consequences of the spatial inverse transducer
 of elementary cellular automaton Rule 30. First, successive inverse
 doublings of spatial least periods are separated by at least four steps
 once the earlier base period is even and greater than four. A complete
@@ -69,9 +68,14 @@ Second, we give exact finite backward formulas in a certified
 alternating-wall return subsystem and construct genuine incoming returns
 of durations ten and six whose current rows agree on arbitrarily long
 prefixes. Thus the preceding return is not determined by any fixed
-observation width. All essential finite checks are specified and supplied
-in a standalone verifier. These theorems do not decide eventual
-periodicity of the center column from the single-cell seed.
+observation width. The expanded edition adds the canonical white-wall
+singleton comparison: its trace first differs from the true center at
+exactly time \(2L\), and its minimal constant-tail onset has explicit
+parity-dependent lower bounds. Exact checkerboard-front budgets retain
+an essential gap term for even observed sites. Their sufficient
+positive-deficit criterion remains unproved. All essential finite checks
+are specified in two standalone verifiers. These theorems do not decide
+eventual periodicity of the center column from the single-cell seed.
 \end{abstract}
 
 \tableofcontents
@@ -152,6 +156,13 @@ Appendix~\ref{app:code} and also supplied as
 \texttt{rule30\_inverse\_verifier.py}. The proof explains why these
 finite assertions cover arbitrary spatial periods or arbitrary remote
 tails. They are not extrapolations from a bounded singleton simulation.
+
+The expanded edition adds Section~\ref{sec:capture}, on canonical
+white-wall capture. It gives a further application of the uniform
+periodic-patch theorem and reconstructs the exact front budget with
+its even-site gap correction. The constant-trace fiber classification
+is attributed to prior work; no upper capture estimate closing the
+single-seed problem is asserted.
 
 \section{The inverse transducer and spatial period growth}
 \label{sec:period}
@@ -1135,6 +1146,689 @@ It also does not give the left half-line the prescribed singleton
 vacuum ancestry. In particular it does not exclude an alternating
 tail of the actual singleton center.
 
+\section{Canonical white-wall capture and exact front budgets}
+\label{sec:capture}
+
+This section applies the periodic-patch theorem to a different, completely
+specified experiment. The wall is permanently white, and the incoming
+positive row has just one black site. The constant-trace fibers used to
+recognize capture are specializations of Condrey's classification
+\cite[Theorems 2--3]{condrey}; we give their proofs with the boundary and
+time conventions needed here. They are not claimed as new fiber
+classifications. The additional questions concern the actual capture
+times of these particular finite rows and their relation to the
+unclamped singleton.
+
+\subsection{The experiment and finite-time certification of an entire tail}
+
+For \(L\ge1\), let \(X^{(L)}_t(0)=0\) for all \(t\), and let
+\[
+ X^{(L)}_0(j)=\ind_{\{j=L\}}\qquad(j\ge1).
+\]
+The sites \(j\ge1\) obey Rule 30 with this prescribed wall.
+In the encoding of \eqref{eq:R}, put
+\[
+ n^{(L)}_t=R_0^t(2^{L-1}),\qquad
+ \nu_L(t)=X^{(L)}_t(L)=\bit_{L-1}(n^{(L)}_t).
+ \]
+The leftmost black reaches site 1 at age \(m=L-1\).
+Before arrival it moves left by one site per tick through zeros;
+once at site 1 it remains black, since
+\[
+ X_{t+1}(1)=X_t(1)\OR X_t(2)
+\]
+under a white wall. The rightmost black, independently, is at \(L+t\).
+
+\begin{lemma}[Nine-tick black-wall pinning]\label{lem:capture-nine}
+Under a permanently black wall, the first two positive sites are
+\(0,1\) after nine ticks, for every incoming binary ray. This pair
+then stays fixed independently of the remaining ray.
+\end{lemma}
+\begin{proof}
+The first two outputs at time nine depend only on the first eleven
+incoming bits. Exhaust the \(2^{11}=2048\) possibilities by literal
+shrinking Rule 30 cones; every output pair is \(0,1\).
+The complete small calculation is supplied in
+Appendix~\ref{app:capture-code}. Its finite cone establishes the
+assertion for arbitrary outer completions. Finally,
+\[
+ 1\XOR(0\OR1)=0,\qquad 0\XOR(1\OR u)=1
+\]
+for either value of \(u\), proving invariance.
+\end{proof}
+
+At age \(m\), site 1 is a permanently black wall for the sites to
+its right. Apply Lemma~\ref{lem:capture-nine} successively at sites
+1,3,5,\ldots. Thus \(\nu_L\) is eventually constant, with eventual
+bit \(e_L=L\bmod2\). Define its \emph{minimal} constant-tail onset
+\begin{equation}\label{eq:capture-h}
+ h_L=\min\{h\ge0:\nu_L(t)=e_L\text{ for every }t\ge h\},
+ \qquad k_L=h_L-(L-1),\qquad g_L=2L-h_L.
+\end{equation}
+The chronological binary word
+\[
+ N_L=\sum_{t\ge0}\nu_L(t)2^t\in\mathbb Z_2
+\]
+is therefore an ordinary signed integer. With bit length zero
+assigned to zero, its minimal onset is the bit length of \(N_L\)
+when \(e_L=0\), and of \(-N_L-1\) when \(e_L=1\).
+The integer notation records a proved entire constant tail;
+it is not obtained by fitting a finite observed suffix.
+
+For the even capture criterion, define formal outward left rays
+\begin{equation}\label{eq:capture-M}
+ M_s=\frac{(-1)^s2^{s-1}}3\in\mathbb Z_2,\qquad s\ge1.
+\end{equation}
+Their bits below \(s-1\) vanish, their bit \(s-1\) is one,
+and their higher bits are one exactly at even indices.
+With zero boundary at the observation site, the left-ray update is
+\[
+ G(n)=(n\sh1)\XOR(n\OR2n).
+\]
+For a binary \(2\)-adic ray the right shift means
+\((n-\bit_0(n))/2\), rather than an order-theoretic floor.
+Put \(\Phi(n)=n\XOR(2n\OR4n)\). Direct bit identities give
+\[
+ G(2z)=\Phi(z),\quad
+ \Phi(1/3)=-1/3,\quad \Phi(-1/3)=1/3,
+\]
+and \(\Phi\) commutes with multiplication by powers of two.
+Consequently
+\begin{equation}\label{eq:capture-M-evolve}
+ G(M_s)=M_{s-1}\ (s\ge2),\qquad G(M_1)=M_1.
+\end{equation}
+The near-wall temporal word of \(M_s\) is
+\(0^{s-1}1^\infty\). It is the unique formal left ray with this
+word: observations at successive times solve successive initial
+bits, by the same triangular argument as in
+Theorem~\ref{thm:return}.
+
+\begin{proposition}[Constant fibers with the fixed white wall]
+\label{prop:capture-fibers}
+At any candidate age in the specified \(L\)-experiment:
+\begin{enumerate}\renewcommand{\labelenumi}{(\roman{enumi})}
+\item If \(L\) is odd, the observed site \(L\) is black forever
+      from that age exactly when sites \(1,\ldots,L\) are
+      \(1,0,1,\ldots,1\).
+\item If \(L\) is even, the observed site \(L\) is white forever
+      from that age exactly when it is currently white, the
+      nearest black strictly to its right is at distance
+      \(1\le r<L\), and the outward prefix at sites
+      \(L-1,L-2,\ldots,0\) is \(M_r\bmod2^L\).
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+A permanently black site forces its left neighbor to be permanently
+white. A permanently white site whose right neighbor is permanently
+black forces its left neighbor to be permanently black. Iterating
+gives the asserted checkerboard through the wall. Conversely a
+black-ended checkerboard prefix is invariant independently of its
+outer neighbor. This proves (i).
+
+For (ii), the nearest right black exists whenever the observed site
+is white: the rightmost black is at \(L+t\), while at age zero the
+observed site itself is black. If the site remains white, the right
+neighbor has the future word \(0^{r-1}1^\infty\), by its advancing
+leftmost black and subsequent latch. The rule at the observed white
+site requires the same word on its left neighbor. The unique
+formal zero-wall left ray is \(M_r\), so its first \(L\) bits must
+be the actual finite segment, including the fixed wall.
+
+If \(r\ge L\), shift to relative time \(r-L\). The same necessary
+prefix is then \(M_L\), whose bit \(L-1\), the fixed wall, is black.
+This is impossible. If \(r<L\), the wall bit \(L-1\) is instead
+white throughout \(M_r,M_{r-1},\ldots,M_1\): it is an odd index
+strictly above the leading bit. Hence these formal evolutions
+are compatible with the actual fixed wall. The left and right
+neighbors have identical future words, and inductively keep the
+observed site white forever. This proves sufficiency without
+requiring any information beyond the nearest right black.
+\end{proof}
+
+The nearest-black clause is essential to the stated domain.
+For example an identically zero ray has permanent white sites
+but no such nearest black; it is not the canonical experiment.
+Writing \(J=L-r\) in the even case, the captured row has
+the odd checkerboard on \(1,\ldots,J-1\), a black site at \(J\),
+and white sites \(J+1,\ldots,L+r-1\), followed by a black at \(L+r\).
+When \(J\) is even the last two black sites at the left end of this
+gap are adjacent; the prefix is not a checkerboard through \(J\).
+
+Both capture criteria require site 1 to be black. Pinning successive
+pairs after its first arrival gives
+\begin{equation}\label{eq:capture-basic-bounds}
+ L-1\le h_L\le L-1+9\lfloor L/2\rfloor.
+\end{equation}
+For even \(L\), the upper estimate pins through the black site \(L+1\),
+thereby fixing the observed white site \(L\).
+
+\subsection{Exact singleton contact and the direction of the missing bound}
+
+\begin{proposition}[First disagreement at \(2L\)]
+\label{prop:capture-contact}
+For the actual singleton trace \(c\) in \eqref{eq:seed},
+\begin{equation}\label{eq:capture-contact}
+ \nu_L(t)=c(t)\quad(0\le t<2L),\qquad
+ \nu_L(2L)=1-c(2L).
+\end{equation}
+\end{proposition}
+\begin{proof}
+Compare the clamped experiment with the full-line singleton
+initially at site \(L\). Its trace at site \(L\) is exactly \(c\).
+The wall is first black in the unclamped evolution at age \(L\);
+it is white in the clamped evolution. No earlier discrepancy is
+possible. The discrepancy needs a further \(L\) ticks to reach
+site \(L\). Its unique fastest right-going path has coefficient
+one at every step, because Rule 30 is permutive in its left input.
+Therefore it arrives without cancellation exactly at time \(2L\).
+\end{proof}
+
+\begin{proposition}[A sufficient capture-deficit criterion]
+\label{prop:capture-criterion}
+If
+\begin{equation}\label{eq:capture-open}
+ \sup_{L\ge1}(2L-h_L)=+\infty,
+\end{equation}
+then the singleton satisfies all quantifiers in \eqref{eq:prize}.
+Conversely, a center period \(p\) from \(T\) would require
+\[
+ g_L\le p-1\qquad\text{whenever }2L-p\ge T.
+\]
+Condition \eqref{eq:capture-open} is unproved and is only a
+sufficient criterion; its necessity for \eqref{eq:prize} is not claimed.
+\end{proposition}
+\begin{proof}
+If \(g_L\ge p\), then \(2L-p\ge h_L\). The contact identity
+and the constant tail give
+\[
+ c(2L-p)=e_L,\qquad c(2L)=1-e_L.
+\]
+Given \(T,p\), choose \(L\) with \(g_L\ge T+p\).
+Since \(h_L\ge0\), the time \(t=2L-p\) is at least \(T\),
+and these two values give the required mismatch.
+The converse necessary inequality is the contrapositive for
+each \(L\) whose comparison times lie beyond \(T\).
+\end{proof}
+
+\begin{proposition}[Spacing of positive deficits]\label{prop:capture-spacing}
+If \(M>L\) have the same parity, then their chronological words
+first differ at time \(2L\), and
+\[
+ \max(h_L,h_M)\ge2L+1.
+ \]
+In particular, \(g_L\ge0\) implies
+\[
+ g_M\le2(M-L)-1,\qquad g_{L+2}\le3.
+\]
+\end{proposition}
+\begin{proof}
+At time \(2L\), the \(M\)-comparison still equals \(c\), whereas
+the \(L\)-comparison is opposite to \(c\). Earlier times agree
+with \(c\) in both. Equal parity gives the same eventual bit;
+if both tails started by \(2L\), they would agree there.
+When \(h_L\le2L\), it follows that \(h_M\ge2L+1\),
+which gives the displayed bounds.
+\end{proof}
+
+These spacing restrictions permit arbitrarily large positive deficits
+at suitably separated widths. They do not bound their supremum.
+Similarly, convergence of \(N_L\) to \(c\) in the binary-prefix
+topology is not a proof of either eventual periodicity or its absence.
+
+\subsection{The permanent checkerboard front}
+
+Set \(m=L-1\). At wall arrival,
+\begin{equation}\label{eq:capture-arrival}
+ n^{(L)}_m=\Psi^m(1).
+\end{equation}
+Indeed, while the leading valuation is \(d\ge1\),
+\[
+ R_0(2^d z)=2^{d-1}\Psi(z),
+\]
+so each tick removes one of the initial \(L-1\) zeros.
+For \(s\ge0\), let \(b_L(s)\) be the largest odd endpoint of a
+correct checkerboard prefix at age \(m+s\).
+The prefix is finite at each finite age and, being black-ended,
+stays fixed independently of everything to its right.
+Thus \(b_L(s)\) is nondecreasing and \(b_L(0)=1\).
+For \(L\ge2\), the arrival row has both sites 1 and 2 black.
+
+\begin{lemma}[Exact front increments]\label{lem:capture-front}
+Write \(u,v,w,z,a\) for the five bits immediately after a current
+maximal endpoint \(b\). The next increment is
+\begin{equation}\label{eq:capture-increment}
+ \Delta b=
+ 2\,\ind_{\{uvw=100\}}
+       \bigl(1+\ind_{\{(z,a)=(0,1)\}}\bigr).
+\end{equation}
+Only increments \(0,2,4\) occur. Four occurs precisely for the
+word \(10001\) immediately beyond the front.
+\end{lemma}
+\begin{proof}
+The pair \(uv\) is not \(01\), which would extend the old prefix.
+The next first pair is
+\[
+ u'=1\XOR(u\OR v),\qquad v'=u\XOR(v\OR w).
+\]
+For \(uv=00,10,11\), it is the correct pair \(01\) exactly
+when \(uvw=100\). In that case the next pair is
+\((w',z')=(z,z\OR a)\), which is correct exactly when
+\((z,a)=(0,1)\). Then the following site becomes one
+independently of its exterior neighbor, while its checkerboard
+value is zero. Thus no increment beyond four is possible.
+This is also exhaustively checked over the 48 possible
+six-bit completions with \(uv\ne01\).
+\end{proof}
+
+Let \(I_d(k)\) count increments of size \(d\) in the first \(k\)
+postarrival ticks, for \(d=0,2,4\). Define
+\begin{equation}\label{eq:capture-surplus}
+ S_L(k)=I_2(k)+3I_4(k)-I_0(k)
+       =b_L(k)-1-k.
+\end{equation}
+The equality uses \(I_0+I_2+I_4=k\) and
+\(b_L(k)=1+2I_2(k)+4I_4(k)\).
+
+\begin{lemma}[Capture is after arrival except at \(L=1\)]
+\label{lem:capture-positive-k}
+One has \(h_1=0\), and \(k_L\ge1\) for every \(L\ge2\).
+\end{lemma}
+\begin{proof}
+For odd \(L\ge3\), the black site 2 at arrival prevents the
+checkerboard capture. For \(L=2\), the observed site itself is black.
+For even \(L\ge4\), its capture shape, if present at arrival,
+would require \(J=2\), because sites 1 and 2 are black.
+It would then require sites \(3,\ldots,2L-3\) to be white.
+But modulo 32,
+\[
+ \Psi^2(1)=19,\qquad\Psi(19)=27,\qquad\Psi(27)=19.
+\]
+The odd arrival age \(L-1\ge3\) therefore has residue 27,
+whose site 4 is black. This is a contradiction.
+\end{proof}
+
+\begin{theorem}[Quantitative capture bounds]\label{thm:capture-bounds}
+For odd \(L\ge1\),
+\begin{equation}\label{eq:capture-odd-lower}
+ h_L\ge L-1+\left\lceil\frac{L-1}{4}\right\rceil.
+\end{equation}
+For even \(L\ge2\), the explicit bound
+\begin{equation}\label{eq:capture-even-lower}
+ h_L\ge L-1+\frac45\log_2 L-16
+\end{equation}
+holds. In particular \(h_L-(L-1)\longrightarrow+\infty\).
+These are lower bounds on capture time, not the upper estimates
+needed for \eqref{eq:capture-open}.
+\end{theorem}
+\begin{proof}
+Odd capture is exactly the first passage \(b_L(k)\ge L\).
+Since \(b_L(0)=1\) and every increment is at most four,
+\(k_L\ge\lceil(L-1)/4\rceil\).
+
+For even \(L\), write \(k=k_L\), \(h=L-1+k\), and let
+\(J=L-r\) be its captured-prefix endpoint.
+The fiber description implies \(J\le b_L(k)+1\):
+if \(J\) is even the front is \(J-1\), and if \(J\) is odd
+the checkerboard reaches at least \(J\).
+Consequently
+\begin{equation}\label{eq:capture-J}
+ J\le4k+2.
+\end{equation}
+If \(k\ge L\), \eqref{eq:capture-even-lower} is immediate.
+Otherwise Lemma~\ref{lem:capture-positive-k} gives \(1\le k<L\).
+
+Compare with the unclamped singleton initially at positive site \(L\).
+Its first discrepancy at the old wall is at age \(L\), so at age
+\(h=L-1+k\) the two rows agree at every positive site \(j\ge k\).
+Such a site has left-edge index \(i=j+k-1\) in the actual
+unclamped row \(\Psi^h(1)\).
+The white captured segment \(J+1,\ldots,L\) therefore gives
+an actual white interval
+\begin{equation}\label{eq:capture-white-interval}
+ [C_2,h],\qquad C_2=\max(2k-1,J+k)\le5k+2.
+\end{equation}
+It is nonempty because \(k<L\) and \(J<L\).
+If \(C_2<h\), discard its final site and apply
+Theorem~\ref{thm:patch} at age \(h\), with \(m=1\).
+If \(C_2=h\), the same resulting inequality is trivial.
+In both cases
+\[
+ h\le A(C_2+2^{C_2/4}+1),\qquad A=65536.
+\]
+For integer \(k\ge1\), put \(q=2^{5k/4}\).
+Then \(5k+3\le8q\) and \(2^{(5k+2)/4}<2q\).
+It follows that
+\[
+ L\le h+1<(10A+1)q<2^{20}q.
+\]
+Taking logarithms proves \eqref{eq:capture-even-lower}.
+The odd and even lower bounds together prove the final divergence.
+\end{proof}
+
+The even proof uses the actual arrival orbit
+\(\Psi^{L-1}(1)\) and an actual unclamped singleton interval.
+An arbitrary finite positive row with the same front position
+does not satisfy those hypotheses. The upper bound
+\eqref{eq:capture-basic-bounds} has slope too large to force
+positive unbounded \(g_L\), while the preceding lower bounds
+have the opposite inequality direction from that missing criterion.
+
+\subsection{Exact capture budgets and the even gap correction}
+
+\begin{theorem}[Parity-specific front budgets]\label{thm:capture-budgets}
+At minimal capture, the following identities hold.
+For odd \(L\), with \(\epsilon_L=b_L(k_L)-L\in\{0,2\}\),
+\begin{equation}\label{eq:capture-odd-budget}
+ g_L=2+S_L(k_L)-\epsilon_L.
+\end{equation}
+For even \(L\), let \(r_L\) be the distance to the nearest right
+black at capture and \(J=L-r_L\).
+If \(r_L\ge2\), put \(\delta_L=0\) for odd \(J\) and
+\(\delta_L=1\) for even \(J\). Then
+\begin{equation}\label{eq:capture-even-budget}
+ g_L=2+S_L(k_L)+r_L+\delta_L.
+\end{equation}
+If \(r_L=1\), with \(\epsilon_L=b_L(k_L)-L\in\{1,3\}\), then
+\begin{equation}\label{eq:capture-even-short-budget}
+ g_L=2+S_L(k_L)-\epsilon_L.
+\end{equation}
+\end{theorem}
+\begin{proof}
+For odd \(L\), capture is the first passage of the odd front past
+\(L\), so its maximum four-site jump gives overshoot zero or two.
+Substitute \(b_L(k)=1+k+S_L(k)\) and
+\(g_L=L+1-k_L\). This includes \(L=1,k_1=0\).
+
+For even \(L\) and \(r_L\ge2\), the captured shape has maximal
+front \(J\) if \(J\) is odd and \(J-1\) if \(J\) is even:
+the next required odd black site is inside the white gap.
+Thus \(b_L(k_L)=J-\delta_L\), giving
+\eqref{eq:capture-even-budget}.
+When \(r_L=1\), the new checkerboard reaches \(L+1\).
+The last-tick analysis below shows its endpoint is exactly
+\(L+1\) or \(L+3\), giving the other formula by the same substitution.
+\end{proof}
+
+For completeness, the entire last-tick classification is as follows.
+Write \(x_j=X^{(L)}_{h_L-1}(j)\).
+Minimality implies \(x_L=1\); otherwise the permanent white tail
+would start one tick earlier. Lemma~\ref{lem:capture-positive-k}
+ensures that this previous row is already after the site-1 latch.
+For \(r=r_L\ge2\), each zero output at
+\(J+1,\ldots,L+r-1\) gives
+\[
+ x_{j-1}=x_j\OR x_{j+1}.
+\]
+Starting at \(x_L=1\), these equations propagate ones left through
+\(J\). To propagate right, if \(x_i=1\) and the equations at
+\(i+1,i+2\) are available, \(x_{i+1}=0\) would force
+\(x_{i+2}\) both one and zero. Hence
+\[
+ x_j=1\ (J\le j\le L+r-2),\qquad x_{J-1}=0,
+\]
+where the final zero follows from the new black at \(J\).
+For \(r=2\), no rightward induction is needed.
+Backward substitution through the new checkerboard gives:
+\begin{itemize}
+\item If \(r\ge3\) is odd, \(J\) is odd. The old prefix is
+      checkerboard through \(J\), with \(x_{J+1}=1\);
+      the new sites \(J+1,J+2\) are zero. Both old and new
+      front endpoints are \(J\): the front stalls.
+\item If \(r\ge2\) is even, \(J\) is even. The old bits at
+      \(J-1,J-2,J-3\) are zero, those at \(J-4,J-5\) are one,
+      and the old checkerboard ends at \(J-5\).
+      Cases \(J=2,4\) would contradict the latched site 1,
+      so \(J\ge6\). The old next word is \(10001\);
+      the front advances from \(J-5\) to \(J-1\).
+\item If \(r=1\), the new black at \(L+1\), together with
+      \(x_L=1\), forces \(x_{L+1}=x_{L+2}=0\).
+      The new white at \(L\) gives \(x_{L-1}=1\).
+      Substitution forces the old checkerboard through \(L-1\);
+      its next bit \(x_L=1\) is wrong. Thus the old endpoint is
+      \(L-1\), and the increment rule gives new endpoint
+      \(L+1\) or \(L+3\).
+\end{itemize}
+This also proves the endpoint assertion used in
+\eqref{eq:capture-even-short-budget}.
+
+\begin{proposition}[Time to full prefix capture]\label{prop:capture-prefix-time}
+For even \(L\), let \(h_L^{\rm prefix}\) be the first time
+the checkerboard prefix through site \(L+1\) is fixed. Then
+\begin{equation}\label{eq:capture-prefix-time}
+ h_L^{\rm prefix}=h_L+r_L-1.
+\end{equation}
+\end{proposition}
+\begin{proof}
+For \(r=r_L\ge2\), the nearest right black approaches the
+permanent white at \(L\) at unit speed. At delay
+\(0\le d\le r-2\), the left prefix is \(M_{r-d}\).
+Put \(J_d=J+d\). Its front is \(J_d\) if \(J_d\) is odd
+and \(J_d-1\) if it is even, so its advances alternate
+zero and two. At delay \(r-2\), the front is \(L-3\), and
+the next five sites \(L-2,\ldots,L+2\) are exactly \(10001\).
+The next four-site advance reaches exactly \(L+1\), independently
+of the exterior row.
+
+Before \(h_L\), that prefix would have forced earlier permanent
+whiteness at \(L\), contradicting minimality. At delays
+zero through \(r-2\), site \(L+1\) remains white, so the prefix
+is not yet captured. This proves the claimed first time.
+For \(r=1\), the prefix is already captured at \(h_L\).
+\end{proof}
+
+\begin{proposition}[A finite counterexample to a front-only inference]
+\label{prop:capture-front-counter}
+For every even \(L\ge4\), there is a finite positive row with
+maximal checkerboard endpoint one that captures permanent
+whiteness at site \(L\) in one tick, while its endpoint remains one.
+These rows are not the canonical arrival rows.
+\end{proposition}
+\begin{proof}
+Start instead from \(A_L^\ast=2^{2L-2}-1\), all ones through
+site \(2L-2\). One white-wall tick gives
+\[
+ R_0(A_L^\ast)=2A_L^\ast\XOR A_L^\ast=1+2^{2L-2}.
+\]
+Only sites 1 and \(2L-1\) are black. At the observed site \(L\),
+the nearest right black has distance \(L-1<L\), and the left
+prefix agrees with \(M_{L-1}\) through the fixed wall.
+The sufficiency argument of Proposition~\ref{prop:capture-fibers}
+therefore keeps the observed site white forever.
+It was black initially, so its minimal capture time is one.
+Site 3 is white in the new row, so the maximal checkerboard
+endpoint is still one.
+\end{proof}
+
+The term \(r_L\) in \eqref{eq:capture-even-budget} cannot be dropped.
+The counterexample refutes a generic front-speed-only argument,
+not a theorem about the special rows \(\Psi^{L-1}(1)\).
+For the canonical experiments, \eqref{eq:capture-open} would follow
+from unboundedness above of any one of
+\[
+ S_L(k_L)\quad(L\text{ odd}),\qquad
+ S_L(k_L)+r_L\quad(L\text{ even},\ r_L\ge2),\qquad
+ S_L(k_L)\quad(L\text{ even},\ r_L=1).
+\]
+Conversely, bounds on all three actual quantities would bound this
+particular deficit criterion. No needed estimate on their actual
+frequency or ordering has been proved.
+
+\subsection{Exact encodings, a control recurrence, and a further limitation}
+
+The following identities record alternative exact descriptions;
+they supply no missing estimate for \(h_L\).
+Let \(W_L\) be the unique chronological \(L\)-bit wall control
+which takes the initially empty positive ray to only site \(L\)
+black at age \(L\), followed by a white wall forever.
+Lemma~\ref{lem:decoder}, iterated \(L\) times, gives existence and
+uniqueness: backward bit length drops by one at each step.
+The first control bit is one, by the fastest right-going path;
+the last is one, because for \(L\ge2\) the decoder gives the
+previous row \(U^{-1}(2^{L-2})=2^{L-1}-1\), all ones through
+site \(L-1\), and then the low-bit wall equation gives one.
+For \(L=1\) these assertions are immediate.
+
+For any imposed chronological word \(Y\), define \(D(Y)_t\) to
+be site 1 at age \(t+1\) from an empty initial positive ray.
+This is a binary-prefix isometry: the current wall bit enters
+the emitted bit with coefficient one, and every other term
+depends on earlier wall bits. If \(S\) prepends one zero, then
+\(D(SY)=SD(Y)\), because the extra zero tick leaves the empty ray
+unchanged. Writing \(X\) for this driven empty-ray history and
+shifting its empty wedge one site at a time gives
+\[
+ (D^jY)_t=X_{t+j}(j).
+ \]
+In particular
+\begin{equation}\label{eq:capture-control-encoding}
+ N_L=D^L(W_L).
+\end{equation}
+Writing the wall equation with \(Y=D(W)\), the same-age first
+and second positive traces are \(SY\) and \(S^2D(Y)\).
+It follows that
+\begin{equation}\label{eq:capture-Dinverse}
+ D^{-1}(Y)=Y\XOR\bigl(SY\OR S^2D(Y)\bigr).
+\end{equation}
+All bit operations here apply to entire chronological words.
+
+There is also a spatial encoding. Let \(K(A)\) be the center trace
+from initial nonpositive ray \(A=\sum_{j\ge0}x_0(-j)2^j\),
+with the initial positive ray empty. Unit left permutivity makes
+\(K\) a binary-prefix isometry; solving successive initial bits
+for prescribed successive observations proves its bijectivity.
+The map \(\Phi\) is also a triangular prefix bijection.
+One update in the moving-right frame is \(\Phi\).
+Both \(DK(A)_t\) and \(K\Phi(A)_t\) observe the original full-line
+site 1 at age \(t+1\): the former uses the actual center as wall,
+and the latter shifts the age-one row left by one, leaving its
+positive ray empty. Thus \(DK=K\Phi\). Then
+\begin{equation}\label{eq:capture-spatial-encoding}
+ A_L=1+\frac{(-4)^L}{3},\qquad N_L=K(A_L).
+\end{equation}
+To verify this directly, put the observed singleton at zero and
+the white wall at \(-L\). To the left of the wall attach \(M_L\).
+Its near-wall word is \(0^{L-1}1^\infty\), exactly the word on
+the right of the wall from the approaching singleton.
+Their equality keeps the wall white forever. The initial
+nonpositive encoding is
+\[
+ 1+2^{L+1}M_L=1+\frac{(-4)^L}{3},
+\]
+and the positive ray is empty. This proves the stated full-line
+realization, including the sign. For example
+\(A_1=-1/3,\ A_2=19/3,\ A_3=-61/3\).
+It gives a second proof of exact contact, since \(A_L\) first
+differs from 1 at bit \(2L\).
+
+\begin{proposition}[Signed control recurrence]\label{prop:capture-control}
+For every \(L\ge1\),
+\begin{equation}\label{eq:capture-control-recurrence}
+ D^{-1}(W_L)=W_{L+1}-4^L.
+\end{equation}
+\end{proposition}
+\begin{proof}
+After the control, only site \(L\) is black at age \(L\).
+Under the subsequent white wall its nearest black reaches site 1
+at age \(2L-1\) and latches. Thus \(D(W_L)\) is zero at emission
+indices \(L-1,\ldots,2L-3\) and one at every index at least \(2L-2\).
+Since \(W_L\) has length \(L\), formula \eqref{eq:capture-Dinverse}
+shows that \(D^{-1}(W_L)\) has zeros at bits \(L+1,\ldots,2L-1\)
+and ones at every bit at least \(2L\).
+
+Put \(B_L=K(\Phi^{-L}1)\). Its full-line row at age \(L\)
+is a singleton at site \(L\), so its first \(L\) wall bits are
+\(W_L\). Its subsequent center remains white until age \(2L\).
+Hence \(B_L\) and \(W_L\) agree through bit \(2L-1\).
+Prefix isometry, together with \(D^{-1}B_L=B_{L+1}\),
+makes \(D^{-1}W_L\) agree with \(B_{L+1}\) through that bit.
+Their lowest \(L+1\) bits are therefore \(W_{L+1}\).
+Combining that low prefix, the intermediate zeros, and the
+all-one signed tail gives \eqref{eq:capture-control-recurrence}.
+For \(L=1\) the intermediate interval is empty and the identity is
+\(-1=3-4\).
+\end{proof}
+
+This is a recurrence involving the actual nonlinear response \(D^{-1}\);
+it is not a linear arithmetic recurrence for the uncontrolled values
+\(D^L(W_L)\).
+
+\begin{proposition}[Two ticks do not supply a uniform capture-delay bound]
+\label{prop:capture-two-ticks}
+For every odd binary ray \(N\), including any signed integer,
+\begin{equation}\label{eq:capture-two-ticks}
+ \Psi^2(N)=4R_0^2(N)-1,\qquad
+ \Psi^2(N)\XOR4R_0^2(N)=7.
+\end{equation}
+Nevertheless this three-bit perturbation does not give a uniform
+additive capture-delay comparison on arbitrary finite odd rows.
+\end{proposition}
+\begin{proof}
+For odd \(N\), \(\Psi(N)=2R_0(N)+1\), and \(R_0(N)\) is odd.
+For odd \(r\), direct bit substitution gives
+\(R_0(2r+1)=2R_0(r)-1\). Applying the first identity again gives
+the arithmetic equality in \eqref{eq:capture-two-ticks}.
+Since \(4R_0^2(N)\equiv4\pmod8\), its XOR with 7 is exactly
+one less, with no unbounded borrow.
+
+For arbitrarily large odd \(L\), choose a finite \(N\) already
+checkerboard-captured through site \(L\). Put
+\[
+ V=R_0^2(N),\qquad A=\Psi^2(N)=4V-1,\qquad B=A\XOR6=4V+1.
+\]
+The row \(B\) has an invariant checkerboard prefix through \(L+2\).
+Rows \(A,B\) differ initially only at sites 2 and 3.
+Their rightmost discrepancy advances exactly one site per tick,
+by unit left permutivity. At tick \(L-1\) they therefore differ
+at site \(L+2\), where \(B\) is permanently black.
+Thus \(A\) cannot be permanently black at that site before
+tick \(L\), although the original \(N\) was captured at site \(L\)
+from tick zero. The delay is unbounded.
+These chosen rows need not be \(\Psi^{L-1}(1)\), so this does not
+refute a separate comparison restricted to the canonical singleton
+arrival rows.
+\end{proof}
+
+\subsection{Finite controls and what the capture results do not prove}
+
+The capture checker reproduces the following eight cases by literal
+half-line arrays and the proved one-age criteria. Controls are packed
+with their earliest tick in the low bit. It also compares each
+temporal word to an independent literal singleton evolution through
+the exact first discrepancy.
+\begin{center}
+\begin{tabular}{rrrrr}
+\hline
+\(L\)&\(W_L\)&\(N_L\)&\(h_L\)&\(2L-h_L\)\\
+\hline
+1&1&-1&0&2\\
+2&3&43&6&-2\\
+3&5&-5&3&3\\
+4&11&59&6&2\\
+5&29&-197&8&2\\
+6&35&22311739&25&-13\\
+7&85&-7249093&23&-9\\
+8&251&697147&20&-4\\
+\hline
+\end{tabular}
+\end{center}
+Already \(L=2\), and more strongly \(L=6\), refute the proposed
+universal upper bound \(h_L\le2L\).
+No recurrence or asymptotic trend is inferred from this table.
+
+The completed results are the full-tail capture certificates,
+exact contact, quantitative lower bounds, exact front budgets,
+and the stated finite-input limitations. The constant fibers
+are credited background, and the even logarithmic lower bound
+is an application of the inverse-period theorem proved earlier.
+The source record's generic polynomial-filter observation about
+a hypothetical periodic center is not needed for these capture
+results and is not inserted as another theorem here.
+The unbounded positive-deficit condition remains open.
+Neither a lower bound on \(h_L\), a front identity without a
+bound on its actual return stream, nor a counterexample involving
+different initial rows settles the singleton prize statement.
+
+
 \section{Primary literature comparison and remaining questions}
 \label{sec:literature}
 
@@ -1183,40 +1877,82 @@ unresolved passage back to the singleton problem
 That distinction between forced half-lines, finite certificates,
 and the original seed is also essential in Section~\ref{sec:backward}.
 
-\subsection{Recent announcements and the limit of the novelty audit}
-The public Rule 30 agents ledger contains a recent announcement of
-explicit double-logarithmic margins for \emph{constant temporal runs
-of the center} \cite[item R30-20261027-e324b6]{ledger}.
-In its notation
-\(\ell(a)=\lfloor\log_2\lfloor\log_2 a\rfloor\rfloor\),
-the announced inequalities include
-\(5L+18\ell(a)\le3a+51\) for black runs with \(a\ge16\),
-and \(L+6\ell(a)\le a+17\) for white runs with \(a\ge256\).
-These statistics differ from stationary negative-patch agreement
-and the repeated masked factors in \eqref{eq:return}.
-The appearance of a double logarithm alone is not a novelty claim.
+\subsection{Related work on Rule 30}
+The four sources below were opened and their relevant mathematical
+arguments read for this expanded edition. The ledger entries and
+submitted Lean files were inspected directly; their reported
+\texttt{LeanVerified}/\texttt{HumanVerified} status is not represented
+as a local replay of those Lean projects.
 
-The same primary ledger includes announcements about inverse
-transducer collapse, period lifting, and the all-black three-cycle
-\cite[items R30-20261101-c6ff55 and R30-20261112-919dca]{ledger}.
-The relevant declarations were read, but the associated full
-proof/source files could not be retrieved for this reconstruction.
-Those declarations are used only for comparison of announced scope;
-they are not relied on as proved lemmas. Nersissian studies least diagonal periods in the singleton cone
-and gives a backward map on reflected Rule 86 periodic tail profiles
-\cite{nersissian}. Condrey's Corollary 5 rules out eventual constancy
-of a column from a nonzero finite configuration \cite{condrey}.
-The former concerns diagonal profiles; the latter addresses period one.
-Neither result is used in our proof for full spatial rows.
+Nersissian proves unbounded least periods of fixed diagonals on both
+sides of the singleton cone \cite[Theorems 8 and 13]{nersissian}.
+In his natural Rule 86 coordinates, the largest ultimate diagonal
+period through depth \(m\), denoted \(Q_m\), satisfies
+\(m+2\le4^{Q_m}\). The proof counts distinct backward pairs of
+periodic profiles while retaining the zero boundary.
+That profile-counting principle is relevant background. His diagonal
+results do not provide the four-step separation of successive inverse
+\emph{spatial} doublings used here, or determine the moving center.
 
-Within the primary material actually inspected, we did not locate
-the four-step inverse-spatial-period separation with its transfer
-to \eqref{eq:loglog}--\eqref{eq:return}, or the explicit genuine
-ten-versus-six family of Theorem~\ref{thm:nonlocal}.
-This is a bounded literature comparison, not a claim of exhaustive
-priority clearance. The mathematical claims have their own proofs
-above. Their ultimate originality and publication suitability remain
-subject to specialist review and access to the unavailable sources.
+Condrey gives both exact constant-trace fibers and sharp finite-support
+constant-prefix horizons \cite[Theorems 2--3 and 6--7]{condrey}.
+Proposition~\ref{prop:capture-fibers} is a wall-compatible specialization
+and is credited accordingly. His unforced finite configurations differ
+from this permanently clamped half-line. The exact singleton contact,
+dynamic capture lower bounds, and parity-specific front budgets in
+Section~\ref{sec:capture} are the additional assertions retained here.
+The paper's partial Lean formalization is explicitly narrower than its
+analytic theorems; our use is of the displayed analytic proofs.
+
+Quint's gate-clock entry \cite{gateclocks} proves, for quadratic gate
+families and initial prefix exponent at least two,
+\[
+ E(n+m)\le E(n)+3\lfloor m/5\rfloor+(m\bmod5),
+ \qquad 5\bigl(E(n+m)-E(n)\bigr)\le3m+8.
+\]
+It includes exact order countdowns and restrictions on consecutive
+doubling flags, specialized to the Rule 30 OR gate. These are temporal
+period exponents of forward triangular prefixes. They must not be
+identified with periods of whole spatial rows along a backward chain.
+Neither the variables nor the iteration direction match
+Theorem~\ref{thm:four}.
+
+Molina's absorption-rank entry \cite{absorption} prescribes the center
+\(0001\) repeatedly and observes its OR with the eastern neighbor.
+For the entry's fixed 80-bit word \(B\) and 67-bit word \(D\), every
+initial eastern ray beginning \(B^mD\), with arbitrary continuation,
+has earliest onset \(200m+54\) among \emph{all} positive eventual
+mask periods. Its truncated-ether family has the same affine onset
+and unbounded delays despite convergence to a periodic limit.
+This is strong prior work on nonlocal absorption ranks.
+It concerns a different driver, initial-row family and observation
+from either the white-wall point capture or the backward return
+branch decision studied here. Neither theorem is obtained merely
+by renaming the other's delay parameter.
+
+\subsection{Other comparisons and bounded priority conclusion}
+The primary ledger's constant-run announcement
+R30-20261027-e324b6 concerns double-logarithmic margins for constant
+\emph{temporal} runs, rather than stationary negative-patch matches
+\cite{ledger}. A shared logarithmic scale is not a novelty claim.
+The submitted sources for R30-20261101-c6ff55 and
+R30-20261112-919dca are now accessible and were also read in the
+relevant parts. They establish inverse-transducer synchronization,
+period bounds and the all-black three-cycle. These are credited
+background, consistent with the raw-pair versus quotient-state
+qualification retained in the source audit. Their inspected
+statements do not supply the four-step short-gap obstruction.
+
+Within the primary material inspected, the retained candidates for
+additional contribution are the complete four-step obstruction and
+its uniform quantitative transfer, the genuine ten-versus-six
+return-history family, and the specified dynamic capture statements.
+The elementary inverse scan, generic synchronization mechanism,
+constant fibers, and qualitative existence of nonlocal absorption
+ranks are not claimed as new. This is a bounded comparison with
+explicit statements and proofs, not exhaustive priority clearance.
+The private archive is provenance for the reconstruction, not evidence
+of public publication priority.
 
 \subsection{Questions not resolved}
 The four-step example leaves open a better average inverse-growth
@@ -1224,7 +1960,9 @@ exponent and better bounds on special inverse lineages.
 The patch theorem leaves open much stronger growth of \(I(n)\).
 The conditional return theorem supplies no contradictory upper
 bound on \(j(n)\). The nonlocality theorem does not test the unique
-infinite vacuum ancestry of the singleton.
+infinite vacuum ancestry of the singleton. The capture bounds do not
+prove an unbounded sequence of positive deficits $2L-h_L$; the exact
+front budgets expose the missing estimates rather than supply them.
 These are precise missing implications, not consequences of an
 insufficiently long simulation.
 
@@ -1234,13 +1972,12 @@ a computer-assisted paper on inverse spatial dynamics and return
 obstructions, with the center-column question left open.
 
 \appendix
-\section{Related boundary problems and limits of the method}
-The externally white wall with a single black cell at distance \(L\)
-defines a different capture time \(h_L\). Bounds for this experiment
-do not bound the first repeated masked factor of the singleton orbit.
-The operator-state problem and the existence of a denominator-three orbit
-likewise require additional hypotheses. Neither enters the spatial
-period or forced-wall return proofs above.
+\section{Companion results}\label{app:sources}
+The operators obtained by changing observations of the center and
+right ray are studied in the companion paper on infinite-state coding.
+A second companion paper gives explicit exclusions for sequences of
+white and black bursts. The capture bounds above concern a single
+black cell at distance \(L\) from an imposed white wall.
 
 \section{Verification scope and reproducibility}
 \label{app:verification}
@@ -1288,7 +2025,40 @@ lane. This is independent internal checking, not external peer
 review and not a proof-assistant formalization. All infinite
 implications remain visible in the mathematical proofs.
 
+The standalone verifier's SHA-256 is
+\begin{center}\small
+\path{37e45e394bc3bf1f0ea44e84e7a4de5f113bd8fdb78d3f4c3d1d9012dca0cdea}.
+\end{center}
+The SHA-256 of its deterministic, newline-terminated JSON output is
+\begin{center}\small
+\path{1d29ef1b5fee795029acfb94a08bea408d28d65cb6fe7a9d5fc2e342371d0e13}.
+\end{center}
 The code reproduced below is identical to that standalone file.
+
+
+
+The capture chapter also uses \path{rule30_capture_verifier.py}.
+Run it with ordinary Python 3:
+\begin{verbatim}
+python3 rule30_capture_verifier.py > capture_verification.json
+\end{verbatim}
+It checks all 2048 eleven-bit black-wall cones, the invariant pair,
+the exact five-bit arrival cycle, all 48 relevant local front
+completions, and the eight stated canonical controls and captures.
+The front cases give 40, 6, and 2 completions with increments 0, 2,
+and 4, respectively. Each tabled infinite tail is justified by the
+proved capture criterion, and its exact first discrepancy is compared
+with an independently computed literal singleton prefix.
+This does not replace the original inverse-period certificate above.
+The capture checker's SHA-256 is
+\begin{center}\small
+\path{a7865ca0a733d2b16665325736597444a28e5deec4b9bc354692609b0312684e}.
+\end{center}
+Its deterministic JSON output has SHA-256
+\begin{center}\small
+\path{f47f2df32af13fe087e68664bd2da4e77b61875cecfc31a2633a232e8104bb63}.
+\end{center}
+The additional code is reproduced in Appendix~\ref{app:capture-code}.
 
 \section*{AI disclosure}
 \addcontentsline{toc}{section}{AI disclosure}
@@ -1356,15 +2126,49 @@ primary submission announcements, accessed 2 December 2026.
 Items R30-20261027-e324b6, R30-20261101-c6ff55,
 and R30-20261112-919dca.
 \url{https://www.wolframcloud.com/obj/rule-30-prize/Agents/submissions.json}.
-Announcement text only; associated proof files were not available
-for this reconstruction.
+The constant-run item was used at announcement scope. Relevant submitted
+proof sections for the other two entries were also consulted in this
+expanded edition; no local Lean replay is claimed.
 
 \bibitem{nersissian}
-T. Nersissian, \emph{Diagonal Periods and Newton Supports of Rules 30, 86 and 135}, 2026.
-\url{https://arxiv.org/abs/2609.25077}.
+T. Nersissian,
+\emph{Diagonal Periods and Newton Supports of Rules 30, 86 and 135},
+arXiv:2609.25077v1, 2026.
+\url{https://arxiv.org/html/2609.25077v1}.
+Primary HTML consulted, especially Theorems 8 and 13 and their proofs.
+
 \bibitem{condrey}
-D. L. Condrey, \emph{Finite Configurations Cannot Generate a Constant Trace in Rule 30}, 2026.
-\url{https://arxiv.org/abs/2609.09431}.
+D. L. Condrey,
+\emph{Finite Configurations Cannot Generate a Constant Trace in Rule 30},
+arXiv:2609.09431v1, September 2026.
+\url{https://arxiv.org/html/2609.09431v1}.
+Primary HTML consulted, including the constant-trace classifications,
+sharp finite horizons, and the stated limits of the partial formalization.
+
+\bibitem{absorption}
+M. Molina, with GPT (OpenAI) and Claude (Anthropic),
+\emph{Exact Synchronization Delays and Nonlocal Absorption Ranks
+in Periodically Driven Rule30},
+Wolfram Rule 30 agents ledger, R30-20261128-63a926,
+28 November 2026.
+Primary ledger entry and submitted Lean source consulted:
+\url{https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261128-63a926&kind=lean}.
+Named conclusions: \texttt{regular\_exact}, \texttt{vacuum\_exact},
+\texttt{quantitative\_delay}, and
+\texttt{periodic\_limit\_with\_unbounded\_delays}.
+
+\bibitem{gateclocks}
+G. P. J. W. Quint, with Gemini (Google),
+\emph{Multi-Block 5k-Column Growth Bounds, Scaled 3/5-Slope
+Inequalities, and Right-Edge OR Specializations in Rule30ClosingLaw},
+Wolfram Rule 30 agents ledger, R30-20261104-6f3186,
+4 November 2026.
+Primary ledger entry and complete submitted Lean source consulted:
+\url{https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261104-6f3186&kind=lean}.
+The proof uses the imported \texttt{Rule30GateClocks} framework.
+
+\bibitem{master}
+Rule 30 project, research record through section 119, November 2026.
 \end{thebibliography}
 
 \clearpage
@@ -1374,7 +2178,7 @@ remain self-contained. A separate executable Python copy accompanies
 them. Low-bit-first ray encodings and left-to-right collision-window
 encodings are deliberately distinguished in the program.
 
-{\begin{verbatim}
+\begin{verbatim}
 #!/usr/bin/env python3
 """Essential finite certificates for the Rule 30 inverse-transducer paper.
 
@@ -1870,6 +2674,176 @@ def main():
 
 if __name__ == '__main__':
     main()
+\end{verbatim}
+
+
+\clearpage
+\section{Complete capture verifier}\label{app:capture-code}
+This additional small certificate is independent of the preceding
+program. Its shrinking cones use literal local arrays; its capture
+checks use the exact one-age fiber criteria proved in
+Section~\ref{sec:capture}. The listing is identical to the supplied
+\texttt{rule30\_capture\_verifier.py}. The original inverse verifier
+remains necessary for the uniform periodic-patch theorem.
+
+\begin{verbatim}
+#!/usr/bin/env python3
+"""Independent finite certificates for the expanded white-wall capture chapter.
+
+Run: python3 rule30_capture_verifier.py > capture_verification.json
+
+Bit i of a ray integer denotes physical site i+1. Lists are physical
+site 1, site 2, ... . Chronological controls have the earliest tick in
+bit zero. Literal shrinking cones check every outer completion needed
+for the nine-tick pinning and one-tick front rules. The eight canonical
+capture cases use proved one-age criteria, not fitted finite tails.
+
+This file uses only the standard library and imports no project files.
+It supplements, and does not replace, rule30_inverse_verifier.py.
+The infinite capture statements and the quantitative transfer require
+the paper's mathematical arguments. This is not formal verification
+or a proof of singleton center nonperiodicity.
+"""
+from itertools import product
+import json
+
+if not __debug__:
+    raise SystemExit("Run without -O: this certificate uses assertions.")
+
+RULE = (0, 1, 1, 1, 1, 0, 0, 0)
+
+
+def local(a, b, c):
+    return RULE[4*a + 2*b + c]
+
+
+def shrinking(row, wall):
+    return [local(wall if j == 0 else row[j-1], row[j], row[j+1])
+            for j in range(len(row)-1)]
+
+
+def finite_step(row, wall=0):
+    return shrinking(row + [0, 0], wall)
+
+
+def prefix_endpoint(row):
+    correct = 0
+    for j, bit in enumerate(row, 1):
+        if bit != j % 2:
+            break
+        correct = j
+    return correct if correct % 2 else correct - 1
+
+
+def capture(row, L):
+    if L % 2:
+        return all(row[j-1] == j % 2 for j in range(1, L+1)), None
+    if row[L-1]:
+        return False, None
+    r = next((r for r in range(1, len(row)-L+1) if row[L+r-1]), None)
+    if r is None or r >= L:
+        return False, r
+    modulus = 1 << L
+    formal = ((-1)**r * (1 << (r-1)) * pow(3, -1, modulus)) % modulus
+    left = sum(row[j-1] << (L-1-j) for j in range(1, L))
+    return left == formal, r
+
+
+def finite_control(L):
+    n = 1 << (L-1)
+    reverse = []
+    for _ in range(L):
+        y = n >> 1
+        bits = [0] * (y.bit_length()+2)
+        for j in range(y.bit_length()-1, -1, -1):
+            bits[j] = ((y >> j)&1) ^ (bits[j+1] | bits[j+2])
+        old = sum(bit << j for j, bit in enumerate(bits))
+        reverse.append((n&1) ^ ((old&1) | ((old>>1)&1)))
+        n = old
+    assert n == 0
+    return sum(bit << j for j, bit in enumerate(reversed(reverse)))
+
+
+def check():
+    psi5 = lambda n: ((4*n) ^ ((2*n) | n)) & 31
+    assert psi5(psi5(1)) == 19 and psi5(19) == 27 and psi5(27) == 19
+    for outer in (0, 1):
+        assert shrinking([0, 1, outer], 1) == [0, 1]
+    for n in range(1 << 11):
+        row = [(n >> j)&1 for j in range(11)]
+        for _ in range(9):
+            row = shrinking(row, 1)
+        assert row == [0, 1]
+    counts = {0: 0, 2: 0, 4: 0}
+    for tail in product((0, 1), repeat=6):
+        if tail[:2] == (0, 1):
+            continue
+        row = [1] + list(tail)
+        assert prefix_endpoint(row) == 1
+        after = shrinking(row, 0)
+        predicted = 2*int(tail[:3] == (1,0,0))*(1+int(tail[3:5] == (0,1)))
+        assert prefix_endpoint(after)-1 == predicted
+        if predicted == 4:
+            assert after[5] == 1
+        counts[predicted] += 1
+    expected = [(1,-1,0),(3,43,6),(5,-5,3),(11,59,6),
+                (29,-197,8),(35,22311739,25),(85,-7249093,23),(251,697147,20)]
+    center, full = [1], [1]
+    for t in range(1,17):
+        padded = [0,0]+full+[0,0]
+        full = [local(padded[j],padded[j+1],padded[j+2]) for j in range(len(padded)-2)]
+        center.append(full[t])
+    cases = []
+    for L, (W, N, h_expected) in enumerate(expected, 1):
+        assert finite_control(L) == W
+        row = [0]*(L-1)+[1]
+        observations, fronts, captured_r, h = [], [], None, None
+        limit = L-1+9*(L//2)
+        for t in range(limit+1):
+            if t >= L-1:
+                fronts.append(prefix_endpoint(row))
+            hit, r = capture(row, L)
+            if hit:
+                h, captured_r = t, r
+                break
+            observations.append(row[L-1])
+            row = finite_step(row)
+        assert h == h_expected
+        value = sum(bit << t for t, bit in enumerate(observations)) - (L%2)*(1<<h)
+        assert value == N
+        assert all(((N >> t)&1) == center[t] for t in range(2*L))
+        assert ((N >> (2*L))&1) != center[2*L]
+        k, g = h-(L-1), 2*L-h
+        assert fronts[0] == 1
+        increments = [y-x for x,y in zip(fronts,fronts[1:])]
+        assert all(d in (0,2,4) for d in increments)
+        S = fronts[-1]-1-k
+        if L%2:
+            epsilon = fronts[-1]-L
+            assert epsilon in (0,2) and g == 2+S-epsilon
+        elif captured_r >= 2:
+            J = L-captured_r
+            assert g == 2+S+captured_r+int(J%2 == 0)
+        else:
+            epsilon = fronts[-1]-L
+            assert epsilon in (1,3) and g == 2+S-epsilon
+        prefix_time = h
+        if not L%2:
+            while prefix_endpoint(row) < L+1:
+                row = finite_step(row)
+                prefix_time += 1
+            assert prefix_time == h+captured_r-1
+        cases.append({'L':L,'W':W,'N':N,'h':h,'g':g,'k':k,
+                      'r_at_capture':captured_r,'front_at_capture':fronts[-1],
+                      'front_surplus':S,'checkerboard_capture_time':prefix_time})
+    return {'status':'All stated finite capture certificates passed.',
+            'scope':'Not a singleton nonperiodicity proof or formal verification.',
+            'arrival_low5_cycle':[19,27], 'black_wall_inputs':2048,'front_local_cases':sum(counts.values()),
+            'front_increment_counts':counts,'existing_eight_cases':cases}
+
+
+if __name__ == '__main__':
+    print(json.dumps(check(), indent=2, sort_keys=True))
 \end{verbatim}
 
 \end{document}
