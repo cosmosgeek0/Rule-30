@@ -1,0 +1,231 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array,longtable,microtype,xurl,xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N_0}
+\newcommand{\xor}{\mathbin{\oplus}}
+\newcommand{\bit}{\operatorname{bit}}
+\newcommand{\val}{\operatorname{val}}
+\setlength{\emergencystretch}{2em}
+\title{Finite-strip shielding and temporal response operators in Rule 30}
+\author{\texttt{admin@cosmosgeek.org}\\\texttt{b321014@iiit-bh.ac.in}}
+\date{11 December 2026\\\small Companion reconstruction from the saved November research record}
+\begin{document}
+\maketitle
+\begin{abstract}
+For the positive half-line of Rule 30, initially white and driven by a prescribed boundary word, we study the emitted first-site word and its masked version. An exact reflected-boundary identity identifies and counts the first possible mask error for a white-clamped finite strip of arbitrary width. Entire-word agreement transports exactly to the inverse response, whereas temporal-tail agreement fails to transport at every finite width. The worst-case masked width threshold for an eventually black boundary is sharp. A mixed periodic input has exact full and masked thresholds four and two, respectively, and yields eight certified eventually periodic spatial responses. Two explicit finite grafts show that both the response and its inverse fail to preserve same-index temporal cofinality even on rational inputs. A separate complete rooted-profile certificate classifies the fixed points of the 64th power of the response. We also retain the exact all-input inequivalence of the positive states at distinct singleton ages. These are results about driven words, finite-strip approximation and observer equivalence, not a proof that the singleton center is aperiodic.
+\end{abstract}
+
+\section{Conventions and relation to the prize}
+On the full line the physical update is
+\begin{equation}x_{t+1}(j)=x_t(j-1)\xor(x_t(j)\lor x_t(j+1)).\label{rule}\end{equation}
+The prize orbit starts at $x_0(j)=[j=0]$ and observes $c_t=x_t(0)$. Its unresolved assertion is that for every $T\ge0$ and $p\ge1$ there is $t\ge T$ with $c_{t+p}\ne c_t$ \cite{prize}. We use $S$ for chronological delay, $(SY)_0=0$, $(SY)_{t+1}=Y_t$. A word is encoded low bit first in $\Z_2$; ordinary nonnegative integers are finite words, negative integers eventually all-one words, and rational $2$-adic integers exactly ultimately periodic words. Cofinality means equality at the same indices from some time onwards, not equality after rephasing.
+
+Unless stated otherwise the positive half-line starts entirely white, and $Y_t$ at site zero is imposed externally at tick $t$. Write $X_t(j)$ for its actual cells ($j\ge1$). Set
+\begin{equation}D(Y)_t=X_{t+1}(1),\qquad M(Y)_t=(1-Y_t)X_t(1).\label{DM}\end{equation}
+For a strip $1,\ldots,n$ with site $n+1$ held white use $E_n$ and $M_n$ for the same emissions and masks; $E_0=M_0=0$. In packed positive coordinates the update at a tick $g$ is
+\begin{equation} R_g(N)=2N\xor (N\lor (N\gg1))\xor g,\label{right}\end{equation}
+with $\gg1$ deletion of the lowest bit. For a clamped strip retain just the low $n$ output bits. All formulas use pre-tick masks but post-tick full emissions. This distinction is needed in the error indices below.
+
+The three preceding papers in the collection \cite{collection} address inverse spatial period growth and white-wall capture, infinite-state coding operators, and reset grammars. This companion concerns other theorems in the saved record \cite{master}: sections 43--44, 48, 67, 97, 100, 102, 104--107. It does not repeat the proofs of infinite-state root clearing or the special $5/3,11/3$ coalescence equivalences. The qualitative nine-black pinning lemma is known in the earlier Rule30PrizeKit \cite{black}; it is used only as background for the stated constant-tail subclass.
+
+\section{The inverse response and rational indices}
+The map $D$ is a prefix isometry: the next emission is the current boundary input XOR a function of the previous inputs, by \eqref{rule}. Thus every prescribed emission word determines a unique input, bit by bit. The site-two output is the response of the initially empty half-line driven by site one, with a one-tick delay. If $Z=D(Y)$, the site-one and site-two pre-tick words are $SZ$ and $S^2D(Z)$. Solving the site-one equation gives
+\begin{align}D^{-1}(Z)&=Z\xor(SZ\lor S^2D(Z))\\
+&=Z\xor SZ\xor SM(Z).\label{inverse}\end{align}
+Here $M(Z)=(1-Z)\mathbin{\mathrm{AND}} SD(Z)$ bitwise; the two disjoint parts of the OR give the second identity. The same calculation for a finite strip shows that, with
+\begin{equation}A_n(Z)=Z\xor SZ\xor SM_n(Z),\qquad E_{n+1}=A_n^{-1},\label{An}\end{equation}
+$A_n$ is a prefix isometry, since the two shifted terms depend only on earlier bits. This is an exact inverse relation between strips of different widths, not an approximation of a full-line inverse. In particular $E_1=(I+S)^{-1}$, the prefix XOR. The old iteration initialized with the identity instead of $E_0=0$ does not describe these clamped strips. For any $Y$, $E_n(Y)$ and $D(Y)$ agree at indices $0,\ldots,2n-1$: a discrepancy at the far boundary needs $n+1$ ticks to be created from empty data and a further $n$ ticks to reach site one. This also follows by induction from the two-tick delay in the nonlinear recursion in \eqref{inverse}. A uniform bound on onset \emph{and} period of $E_n(Y)$ for a rational $Y$ would force exact stabilization in width, because there would be only finitely many possible output words and their prefixes converge to $D(Y)$. Conversely exact stabilization implies such bounds. The analogous statement holds for $M_n$. A bound on just one of onset or period does not suffice; repeated finite prefixes and finite truncations give the respective counterexamples. No general stabilization assertion follows from this argument.
+
+\begin{proposition}[Rational-index structure]\label{rational}
+For $Y\in\Z_2$ define\[\mathcal R(Y)=\{i\in\Z:D^i(Y)\text{ is ultimately periodic}\}.\] This set is empty, a singleton, a left ray of integers, or all of $\Z$. For each rational $Y$, a second rational iterate index exists if and only if $D^{-1}(Y)$ is rational. For rational $Y$, $M(Y)$ is rational if and only if $D^{-1}(Y)$ is rational.
+\end{proposition}
+\begin{proof}
+If $a<b$ are rational indices, realize $D^a(Y)$ as the driver of an empty positive ray. The column at distance $b-a$ is the delayed word $S^{b-a}D^b(Y)$. The intervening finite strip has deterministic evolution once its two periodic boundary phases and current bits are included in its state. Hence each intermediate column is ultimately periodic. The sideways rule
+\begin{equation}x_t(j-1)=x_{t+1}(j)\xor (x_t(j)\lor x_t(j+1))\label{side}\end{equation}
+extends periodicity to every earlier response index (or apply the first identity of \eqref{inverse} to consecutive rational iterates). Therefore the set has the claimed form. The second assertion includes equal word values at different indices, e.g. zero. The last assertion is exactly \eqref{inverse}, since shifts and finite XOR preserve ultimate periodicity.
+\end{proof}
+For the singleton, $D^i(c)$ for $i\ge0$ is the emission at site $i$ with the corresponding $i$-tick advance; $D^{-1}(c)$ after its initial symbol is the actual column $-1$. One way to check the latter is to use the spatial code $K$ defined below: $D^{-1}(c)=K(-1)$ because $\Phi(-1)=1$, and the all-black nonpositive ray followed by vacuum evolves to a singleton at site $1$. If two distinct fixed physical columns are ultimately periodic, the finite strip between them is ultimately periodic, and \eqref{side} extends a common period to all columns to their left with a common onset. This contradicts the singleton's expanding leftmost black cell. This is the adjacent/separated-column obstruction of Jen \cite{jen}, not a new one-column theorem. Thus a hypothetical rational $c$ has $\mathcal R(c)=\{0\}$. Excluding isolated rational indices universally is equivalent to backward rational preservation, not a weaker general theorem. Restricting the assertion to the actual $c$ would suffice, but remains open.
+
+For reference, $D$ exchanges the nonzero finite words and eventually-one words. A finite nonzero driver leaves a nonzero finite positive row after its last black tick (the created rightmost black always advances); under a white wall its first black reaches site one and latches it black. Under a black tail the first two positive sites pin to $(0,1)$ after nine ticks \cite{black}. This proves the forward inclusions; \eqref{inverse} supplies the inverse inclusions, and $D(0)=0$. A finite-state model is not needed for these two subclasses and they do not prove mixed rational preservation.
+
+\section{Earliest reflected mask errors and exact transport}
+\begin{theorem}[First-reflection identity and count]\label{reflection}
+Assume $Y_0=1$, $n\ge1$, $k=2n+1$. With all rays initially white,
+\begin{equation}(M_n(Y)\xor M(Y))_k=(1-Y_k)\prod_{t=n+1}^{2n}(1-X_t(k-t)).\label{first}
+\end{equation}
+Every earlier mask bit agrees. Among length-$2n+2$ driver words starting with one, exactly $2^n$ give a nonzero difference at this first possible index. In particular the probability under independent fair later bits is $2^{-n-1}$.
+\end{theorem}
+\begin{proof}
+The first possible true black at the omitted site $n+1$ occurs at age $n+1$ by the unique fastest rightward path from the initial boundary one; it is indeed black by left permutivity. Any discrepancy it causes at site one at age $2n+1$ must travel left at each of the next $n$ ticks. At the tick $t$ the target site's two other inputs still agree. Changing the right input of \eqref{rule} changes the output exactly when the center input is white, so the sensitivity is $1-X_t(k-t)$. All later discrepancies arrive too late. Multiply the gates along that unique path and the pre-tick observation gate $1-Y_k$ to obtain \eqref{first}.
+
+For each gate at $(t,k-t)$, the latest possible boundary input is $Y_{2t-k}$; its coefficient is one by the unique fastest rightward path and all other dependencies are earlier. Thus demanding all gates white fixes in order $Y_1,Y_3,\ldots,Y_{2n-1}$, and the observation fixes $Y_k=0$. The $n$ bits at indices $2,4,\ldots,2n$ are free, giving the exact count. For example $n=1$ forces $Y_1=1$ and $Y_3=0$; $Y_2$ is arbitrary. Summability of $2^{-n-1}$ implies that almost surely only finitely many of these \emph{first} reflections occur. It says nothing about later reflected errors or a specified deterministic driver.
+\end{proof}
+The actual singleton supplies a caution. In its left-edge code $P(z)=4z\xor(2z\lor z)$ the eight-bit autonomous prefix from $1$ is $1,7,19,123,19,\ldots$. Bit seven stays zero throughout. Since $X_t(7-t)$ in \eqref{first} is the corresponding true singleton moving characteristic when $Y=c$, the $n=3$ first reflection at age seven really occurs. No all-width exclusion follows from a bounded scan of further odd characteristics.
+
+\begin{theorem}[Exact strip transport]\label{transport}
+For every width $n\ge0$ and every $Z$,
+\begin{equation} M_n(Z)=M(Z)\quad\Longleftrightarrow\quad E_{n+1}(D^{-1}Z)=Z.\label{trans}
+\end{equation}
+Consequently exact eventual-in-width masked stabilization is backward invariant under $D$, and full stabilization has the same backward implication. Neither assertion is a forward preservation result.
+\end{theorem}
+\begin{proof}
+By \eqref{An} and \eqref{inverse}, $A_n(Z)=D^{-1}(Z)$ is equivalent to $SM_n(Z)=SM(Z)$, hence to mask equality. Applying $A_n^{-1}$ gives \eqref{trans}. Full equality implies mask equality at the same input. Applying the equivalence for every $n$ above a threshold proves the claimed backward implications, with an increase of one in the sufficient width.
+\end{proof}
+
+\begin{lemma}[Reachability by finite controls]\label{control}
+The length-$L$ chronological controls from an empty positive ray biject onto all $L$-bit rows at age $L$.
+\end{lemma}
+\begin{proof}
+Site $L$ at age $L$ depends with coefficient one on the first control bit, and no later bit. The next site depends with coefficient one on the second control and otherwise on the first; continue toward site one. Equivalently, given a row supported in sites $1,\ldots,L$, reconstruct the old row from its zero right tail by solving \eqref{side} from $j=L$ down to $2$ and then solve the site-one equation for the last control. Repeat, reducing the possible support length by one at each inverse step. This also proves exactness beyond the $L$ observed sites, which remain white.
+\end{proof}
+
+\begin{theorem}[Tail-only transport fails at every width; sharp black-tail bound]\label{sharp}
+For every $n\ge0$ there is a rational $Z$ with cofinal $M_n(Z),M(Z)$ but noncofinal $E_{n+1}(D^{-1}Z),Z$. If a driver is all one from index $H$, all masks are exact at every width $n\ge\lfloor H/2\rfloor$. This worst-case threshold is sharp for every $H\ge2$.
+\end{theorem}
+\begin{proof}
+Let $L\ge2$ and choose the unique length-$L$ control of Lemma~\ref{control} ending with only site $L$ black. Append a white wall forever, giving $W_L$. At age $L$, the strip of width $L-1$ has every site white (the far discrepancy has not reached the interior), so under the remaining white driver it stays white forever. In the true ray the nearest black moves left at unit speed until site one is black at age $2L-1$, and then stays black. Hence $Z_L=D(W_L)$ has minimal all-one onset $H=2L-2$, while $E_{L-1}(W_L)$ is eventually zero. Put $n=L-2$. Both $M_n(Z_L)$ and $M(Z_L)$ vanish from $H$ onwards, but their cofinality cannot imply cofinal full emissions at width $n+1$ under $W_L=D^{-1}Z_L$.
+
+For any all-one tail from $H$, the masks agree before $2n+1$ by the causal bound, and both vanish at indices $\ge H$. Thus $2n+1\ge H$ suffices, equivalent to $n\ge\lfloor H/2\rfloor$. For $Z_L$ the failure of full equality at width $L-1$ under $W_L$ forces mask inequality at width $L-2$ by \eqref{trans}. This proves sharpness for even $H=2L-2$. Prepending one zero to $Z_L$ shifts true and strip responses and masks by one, because the initial zero wall leaves the empty ray unchanged. It preserves success and failure at every width and changes minimal onset to $H+1$, proving the odd case. The deficient width first fails at mask index $H-1$: the full emission error under $W_L$ first occurs at $H$ (the earliest possible reflection at width $L-1$), and applying $A_n$ to the two emissions preserves their first discrepancy, so the corresponding error in $SM_n(Z_L)$ has index $H$. These are statements for initially empty rays; the result does not assert monotone success for other drivers.
+\end{proof}
+For a driver supported below $L$, width $n\ge L$ is sufficient for full agreement: at age $L$ the complete finite row is shared and the future first black contact under white forcing is identical in both strips. For a driver all one from $L$, width $n\ge\lceil(L+10)/2\rceil$ suffices for full agreement. Indeed site two agrees through age $2n-1$, both first pairs agree at age $L+9$, and the true pair $(0,1)$ is then invariant for all future black ticks, independently of outer sites. The nine-black lemma follows from the eleven-bit causal cone and is prior work \cite{black}; the sharp \emph{masked} theorem above uses only first contact and exact transport. A long constant observed suffix in a simulation is not used as an infinite-tail certificate.
+
+\section{One mixed driver: exact shields and eight temporal columns}\label{mixed}
+Take $Y=(1101)^\infty=-11/15$. At physical age two the initially empty ray has row $2$, just before its first white tick. A four-tick block from this phase is $0111$. Let $\mathcal C$ be the least set of 15-bit residues containing $2$ and closed under the following edge rule: append each of the sixteen possible outer four-bit words, perform four updates \eqref{right}, and retain the low fifteen bits. This is a finite relaxation allowing different outer words on successive edges. It includes every physical orbit. It also includes every clamped orbit of width at least 19, since the four-tick cones of the retained sites fit in that strip. It need not include the clamped orbits at smaller widths, and its paths need not be realizable by any one ray.
+
+\begin{theorem}[Mixed response and exact thresholds]\label{mixedthm}
+For this particular empty-ray driver,
+\[
+ D(Y)=47/51,\qquad D^2(Y)=-227/255,\qquad M(Y)=0.
+\]
+The exact all-larger-width thresholds are four for full response equality and two for mask equality. In addition $D^j(Y)$ is ultimately periodic for $1\le j\le8$, with sufficient onset $18-j$. No claim is made for $j=9$ or a general mixed driver.
+\end{theorem}
+\begin{proof}
+The saved complete cone enumeration, reproduced by \texttt{response\_replay.py}, builds $\mathcal C$ of size 91. Its low six bits range over $\{2,36,42\}$. For each residue let $a$ be bit one (site two). Directly updating four times gives site-one pre-tick values $(0,a,0,a)$, site-two values $(a,1,1-a,1-a)$, and new site-two bit $1-a$. These statements are checked on all sixteen exterior completions of every state. Hence $a$ alternates from its initial value one, and there is never a nonzero mask. The first emission is one, followed by the repeated eight-bit word $01010000$; in low-first encoding this is $1+2\cdot10/(1-256)=47/51$. The site-two emissions with the two-tick advance are the repeated word $11000111$, of value $227/(1-256)$. The first has minimal eventual onset one and least period eight; its first bit disagrees with the backward periodic extension. The second is periodic from index zero.
+
+The complete cyclic component has 78 vertices, 196 distinct edges, no exit, and is reached from $2$ by four blocks. The checker confirms the following physical pre-tick words from age 18 (the phase of $a=1$) for all its edges and exterior completions. Each consecutive four-tick block uses the first or second half according to $a$.
+\begin{center}\begin{tabular}{c@{\qquad}c|c@{\qquad}c}\toprule
+site & chronological word & site & chronological word\\\midrule
+1&01010000&5&00000100\\
+2&11000111&6&11111100\\
+3&00011101&7&10000001\\
+4&11110100&8&01111111\\\bottomrule\end{tabular}\end{center}
+Each $D^j$ is the corresponding site-$j$ trace read at age $t+j$, which proves the stated sufficient onset. The closure proves correctness of $E_n$ for $n\ge19$. For the smaller widths, evolve the exact clamped row and the clock modulo eight until their \emph{joint} state returns. The following are the full entries $s$ and periods $p$, in width order, not fitted output periods:
+\begin{center}\begin{tabular}{r rr|r rr|r rr}\toprule
+$n$&$s$&$p$&$n$&$s$&$p$&$n$&$s$&$p$\\\midrule
+1&0&8&7&6&8&13&12&32\\
+2&0&8&8&8&8&14&8&8\\
+3&0&8&9&15&8&15&8&8\\
+4&4&8&10&10&8&16&18&32\\
+5&2&8&11&10&8&17&66&64\\
+6&6&8&12&8&8&18&18&16\\\bottomrule\end{tabular}\end{center}
+Check every output through the transient and one full cycle. Widths 1,2,3 first fail the full response at indices 2,6,6 respectively, while only width one fails the mask (at physical age six). At widths $4,\ldots,18$ each entry is at least one, so the exceptional first full emission lies outside the repeated part and the remaining reference is eight-periodic. The joint return proves correctness for all future time. Together with the safe width-19 causal bound this completes the thresholds.
+\end{proof}
+
+The site-nine projected graph does not pin a periodic label. Two explicit return walks, all vertices in the cyclic component, are listed with their exterior completions (least bit first). At their initial vertex 106 record bit eight before each macro tick:
+\begin{center}\small\begin{tabular}{p{.17\linewidth}p{.75\linewidth}}\toprule
+Walk A & $106,13988,26218,1188,3690,2212,106$\\
+outer words & $2,0,1,4,2,0$; labels $000000$\\\midrule
+Walk B & $106,1700,23146,5284,20074,14500,12394,32676,13930,2212,106$\\
+outer words & $0,1,0,0,0,0,1,0,1,0$; labels $0000000100$\\\bottomrule\end{tabular}\end{center}
+The words $A^5$ and $B^3$ give distinct thirty-symbol blocks. Concatenating them in any non-eventually-periodic binary order yields a non-eventually-periodic \emph{projected} label sequence (otherwise the aligned thirty-symbol blocks would eventually repeat). This is a limitation of the finite relaxation only; no single actual initial ray is asserted to realize that path. The earlier transient description pinning only three sites is superseded by the full cyclic-component check; the conjecture that the ninth site must be irrational is not established.
+
+Width correctness need not be monotone. For $V=D^{-1}(Y)=Y\xor SY=1/5$, $E_1(V)=Y$ by the prefix-XOR formula. But $M_1(Y)$ fails at physical age six, so $E_2(V)$ fails by \eqref{trans} (first difference at output index seven; since $V_8=0$ its mask fails at age eight). At width two under $Y$, the physical states $0,1,2,3,0$ follow the four-tick clock and the mask is always zero. Thus $E_3(V)=Y$, and Theorem~\ref{mixedthm} plus \eqref{trans} show that every width $n\ge3$ succeeds. The exact same-index pattern at widths one, two, three is success, failure, success, for both full and masked equality at $V$. In general $D^{-j}Y$ has a full shield at every width $n\ge j+2$ for $j\ge1$; this is a sufficient threshold for those later backward iterates, not claimed sharp there.
+
+\section{Cofinality is not preserved by the response or its inverse}
+\begin{theorem}[Two genuine finite grafts]\label{graft}
+Neither $D$ nor $D^{-1}$ preserves same-index temporal cofinality even on rational inputs. This conclusion holds with the empty initial positive ray in the definition of $D$.
+\end{theorem}
+\begin{proof}
+Here is the archived construction, including the finite data needed to prove the entire tails. At a white event start use the alternating driver $01$ forever. Prescribe mask one at residues $0,4$ modulo 14, or at residue zero modulo 10, respectively. The negative neighbor's column is $1-q$ by \eqref{side}. For the period-$p$ chronological words $a,b$ at sites $-1,0$, recursively form the pair
+\[
+ (a,b)\longmapsto(\operatorname{rot}(a)\xor(a\lor b),a),
+\]
+where $\operatorname{rot}$ advances chronological time cyclically by one. The pairs return for the first time after respectively 728 and 155 spatial steps (exact replay). Reading the columns spatially modulo these lengths produces full tori satisfying \eqref{rule} in every phase. The full infinite left partners are allowed here. At the cuts $J$ in the table, retain the torus through site $J$, retain the next nine bits and put vacuum to their right. The positive input is then finite. All numbers and words below are checked by constructing the columns and taking their time-zero bits.
+\begin{center}\small\begin{tabular}{r r r l l}\toprule
+$p$&spatial width&$J$&local wall at $J$&local mask at $J$\\\midrule
+14&728&25&10111111110000&00000000000111\\
+10&155&28&0011111111&0100000000\\\bottomrule\end{tabular}
+\end{center}
+To prove that the splice does not change the cut mask, begin with all 512 nine-bit states, apply one whole local driver period allowing either outer bit at each tick and retaining nine bits, and iterate until stable. The stable sets have respectively 62 and 35 states, contain the grafted nine-bit prefix, and every edge through the block gives exactly the indicated masked word at all phases. This is verified by \eqref{right} in its literal nine-site form. Thus the new ray, driven at $J$ by the torus column, emits precisely the required mask. In the full-line splice the entire part at and left of $J$ follows the torus by induction on time: the next cut cell depends on its right neighbor only when the cut cell is white, exactly the certified mask condition. Consequently the genuine finite positive rows at the original wall, with packed values
+\begin{equation}n_{14}=2475506993,\qquad n_{10}=86447304807,\end{equation}
+under the common alternating wall have respectively the exact site-one words $(11001101000100)^\infty$ and $(1101000100)^\infty$, and the prescribed masks. Their least periods are 14 and 10. This is a finite graft plus invariant proof, not a claim that a periodic prefix from arbitrary initial data has captured.
+
+Use Lemma~\ref{control} with $L=38$. The two chronological controls reaching these finite rows from empty are
+\begin{center}\small\ttfamily
+00000011001100010101110100011111010101\\
+01000100110100100011111001001001010101
+\end{center}
+Their packed prefix integers are $184561601728$ and $182846245666$. Appending $(01)^\infty=-2/3$ at age 38 gives
+\[
+W_{14}=3928991296/3,\qquad W_{10}=-1217076890/3.
+\]
+These are rational $2$-adic words agreeing at every index $\ge38$. At every physical age $t=42+70r$, $r\ge0$, the common wall is white, the two site-one bits are $1,0$, and the masks are $1,0$. Thus $D(W_{14})_{41+70r}=1$ and $D(W_{10})_{41+70r}=0$. Equation \eqref{inverse} gives $D^{-1}(W_{14})_{43+70r}=0$ and $D^{-1}(W_{10})_{43+70r}=1$ (both common driver bits there are $1,0$ in current, preceding order). This proves both failures for arbitrarily late indices. All four output tails are still rational, so these counterexamples refute cofinality preservation, not rationality preservation. They also do not refute cofinality preservation under a further erasing-class hypothesis on spatial preimages: the graft's left partners are infinite.
+\end{proof}
+There are different periodic masks under a fixed alternating wall even with finite right support. These examples, together with the previously certified four-return class, give periods 4,10,14. They do not rule out a common multiple of those periods or a finite upper bound on eventual periods for that particular driver. This is an important correction to an earlier overstatement in the record.
+
+\section{A complete fixed-exponent classification}\label{period64}
+For a nonpositive initial ray with bit $i$ at site $-i$ and empty positive half, put $\Phi(A)=A\xor(2A\lor4A)$, the spatial update in the frame of the expanding right boundary. The bit at depth $i$ of its output equals input $i$ XOR the OR of the preceding two bits (negative indices zero). This is a prefix isometry. The center code $K(A)_t=\bit_t(\Phi^t(A))$ is also a prefix isometry, since the highest causal input at depth $t$ enters with unit coefficient and all other bits have smaller depth. The site-one emission equals the center code of $\Phi(A)$; hence $DK=K\Phi$. These identities are valid on all binary rays. Also $\Phi(2^s A)=2^s\Phi(A)$ and $K(2^s A)=S^sK(\Phi^s(A))$. We distinguish point periods under the transformation $D$ from temporal periods of its word values.
+
+\begin{theorem}[Fixed points at exponent 64]\label{period}
+\[
+\begin{split}
+\Phi^{64}(A)=A&\iff A=0\text{ or } A=\pm2^s/3,\quad s\ge0,\\
+D^{64}(Y)=Y&\iff Y=0\text{ or } Y=\pm2^s,\quad s\ge0.
+\end{split}
+\]
+\end{theorem}
+\begin{proof}
+Factor out the valuation of a nonzero ray, so it suffices to treat odd $A$. If $\Phi^{64}A=A$, each spatial bit has a 64-periodic chronological profile, packed with time zero low. The two initial profiles at depths $-1,0$ are $(0,M)$ with $M=2^{64}-1$. For two adjacent profiles $u,v$, a third $w$ must solve
+\[
+w(t+1)\xor w(t)=u(t)\lor v(t)\quad(t\bmod64).
+\]
+This has no solution for odd parity of $u\lor v$, and otherwise precisely two complementary integrals, obtained by choosing $w(0)=0$ or one and summing cyclically. Conversely an infinite path of such profile pairs defines a genuine odd periodic point by taking phase zero at each spatial bit and using the equations at every time. The finite directed graph generated from $(0,M)$ by these two integral edges has exactly 171779 reachable vertices. Delete vertices with no remaining successor simultaneously, iterating to stability; the 104 strict deletion rounds leave exactly
+\[
+(0,M),\ (M,E),\ (M,O),\ (E,O),\ (O,E),
+\qquad E=\sum_{i=0}^{31}2^{2i},\quad O=M\xor E.
+\]
+These counts and the exact five-element live set are reproduced by the standalone checker using the direct $\Phi$ graph, not a canonical-normalizer approximation. No bound on spatial width enters the argument: any infinite path must survive all deletions. After the first choice, the path is forced and its phase-zero word is either $1/3$ or $-1/3$. Both are genuine alternating-tail rays interchanged by $\Phi$; multiplying by powers of two gives all nonzero cases. Applying $K$ proves the second classification, since the two odd stripes have center codes $1,-1$, respectively (direct substitution in the alternating bit rows). The factor-of-two delay identity changes only their sign or shift. The zero case is immediate.
+\end{proof}
+Every finite point period of a binary-prefix isometry is a power of two: on each finite prefix tree the automorphism group is a finite 2-group, and a full finite period must be divisible by every quotient period; all quotients therefore divide its largest power-of-two factor. This explains the significance of checking exponent 64 rather than a mere sample of 64 spatial rows. It does not exclude point periods $128,256,\ldots$. Section 48's earlier 32-point classification is subsumed by the direct section 106 computation. Rational $Y$ need not lie on a finite $D$-orbit. The two rational examples of Theorem~\ref{graft} do not supply a mixed point of such an orbit.
+
+\section{Inequivalence of all-input responses at singleton ages}
+Two finite positive rays are called all-input equivalent if their site-one words agree at every positive time under every common future driver. The observability implication from the earlier operator paper \cite{collection} is that this gives agreement at sites $1,\ldots,t+1$ at age $t\ge1$. For clarity, fix $j\ge1$ and suppose the site-$j$ values agree for all $t\ge\max(1,j-1)$ and all drivers. For $t\ge j$, change the common input at time $t-j$ if necessary to make that common value white. By the unique fastest path this toggles site $j$ at age $t$, without changing site $j+1$ at that age. With the left neighbor at time $t$ and the output at site $j$ at $t+1$ both known to agree, \eqref{rule} gives agreement of site $j+1$ at $t$. Site one starts the induction.
+
+Agreement at time zero also follows for finite rays. Pad the two input rays to a common length $H\ge2$ and reverse them, giving right-frame words $A,A'$. The cells at $t+1,t+2$ at age $t$ have moving-frame indices $H-1,H-2$ in $\Phi^t(A),\Phi^t(A')$; the boundary cannot reach them by that age. Their profiles $u_t,v_t$ thus have a common period dividing $2^H$ from age zero. Observability gives $u_t=u'_t$ for $t\ge1$, hence for $t=0$ as well by recurrence. In fact the exact equivalence test of section 43 is equality of $u_t$ and $u_t\lor v_t$ throughout this quotient period. Necessity for the second profile follows from the equal cell at site $t$, whose successor at site $t+1$ is its XOR with $u_t\lor v_t$. Sufficiency follows by induction through age $t$: agreement through site $t+1$ at age $t$ determines sites through $t$ at age $t+1$ by the local update, the OR profile determines site $t+1$, and $u_{t+1}$ determines site $t+2$. These finite checks concern all future drivers, not a single fixed driver.
+
+\begin{theorem}[No repeat of the all-input state]\label{ages}
+For the exact full-line singleton, the positive rays at two distinct ages $0\le a<b$ are inequivalent under the all-input response relation, even if the center symbols at those ages agree.
+\end{theorem}
+\begin{proof}
+Assume equivalence. At age $b$ graft the earlier positive ray onto the later nonpositive half. Under the actual later future center word, their positive rays agree through site $t+1$ at every future relative age $t$, by the lemma; the actual and grafted center and nonpositive halves agree forever by induction using their common site-one values. Therefore all discrepancies are confined to physical sites $t+2$ through $b+t$. In the common right frame with initial padding $b$, this means that their $\Phi$ words agree above the fixed low-bit cut $K_0=\max(1,b-1)$ at all nonnegative relative times. Such agreement holds at negative relative times too: modulo any $2^h$ the prefix map is a permutation of power-of-two order, and an inverse time is congruent to a nonnegative iterate on this quotient. Apply this at every $h>K_0$. At inverse time $-b$, the genuine word is the singleton $1$, hence the graft also has a finite ancestor. It is nonzero, since the graft still has black site $-b$ at relative time zero. A nonzero finite full-line row expands both extremes by one each step, increasing diameter by exactly two. Thus the graft at age $b$ must have diameter at least $2b$. Yet its right edge is at most $a$ and its left edge $-b$, so its diameter is at most $b+a<2b$. Contradiction.
+\end{proof}
+This theorem compares \emph{all} common future inputs, not the actual one. No distinguishing driver here is proved to be the hypothetical periodic singleton tail.
+
+\section{Provenance, verification and limitations}
+The source is the complete saved master v46, 588597 bytes, sections 1--119, SHA-256 \url{29df99e1d0e2a68c549f0250a677219aa4339b3066192e877752895128f4c905}; the archived verifier v38 is 143014 bytes, SHA-256 \url{e9286f0bd4cdc4e67e863d889a909d95c68a25630d151e48d08f5d0a337b5403}. The supplement was recovered intact. The existing December source selection is not treated as a new proof of the prize. This manuscript reconstructs the specific omitted results above; the three earlier PDFs and TeX copies were used for overlap comparison. The live repository did not open during this reconstruction, so that comparison uses the saved public editions and the prior pinned-commit audit. No later authenticated original master beyond section 119 was found.
+
+\texttt{response\_replay.py} is a selected extraction of the archived certificate routines, not a new witness search. Run with standard Python 3 without optimization. It checks all edges of the 91-state graph including the two site-nine paths and the 18 complete strip cycles; the two torus returns, nine-bit invariant guards and 38-bit controls; and the exact direct 64-profile graph. The included replay output is from these checks. The infinite proofs of Theorems~\ref{reflection}, \ref{transport}, \ref{sharp}, \ref{ages} are symbolic. No inference about the infinite singleton trace is made from a finite numerical window. In particular the all-input mask-preservation question, full-width stabilization for all rational drivers, and the special rational spatial orbits in section 119 remain open.
+
+Rowland's moving-diagonal reversibility and period recurrences \cite{rowland} are background; the finite-period classification here concerns full point periods of a response operator, not the period of one moving diagonal. Condrey's constant-trace fibers \cite{condrey} and the already attributed nine-black pinning lemma are not new claims. The nonlocal absorption ledger entry \cite{absorb} concerns a fixed repeated $0001$ driver and a different observable and initial family. Unbounded absorption times by themselves do not imply noncofinality, nor do different finite graft periods prove an unbounded period family. This is a bounded comparison with previously inspected primary sources, not exhaustive priority clearance. No Lean replay or external peer review is claimed.
+
+\section*{AI disclosure}
+OpenAI ChatGPT assisted with the original research record and the recovery, selection, proof reconstruction, writing and replay of these archived results. This reconstruction uses internal mathematical checks and finite certificates; it is not independent human peer review. The two email addresses are the only contact byline; no affiliation or personal name is inferred. No new proof search or external posting was performed.
+
+\begin{thebibliography}{9}
+\bibitem{prize} S. Wolfram, Rule 30 Prizes, \url{https://www.rule30prize.org/}.
+\bibitem{jen} E. Jen, Global properties of cellular automata, \emph{J. Stat. Phys.} 43 (1986), 219--242, \url{https://doi.org/10.1007/BF01010579}.
+\bibitem{rowland} E. S. Rowland, Local nested structure in Rule 30, \emph{Complex Systems} 16 (2006), 239--258, \url{https://doi.org/10.25088/ComplexSystems.16.3.239}.
+\bibitem{condrey} Condrey, arXiv:2609.09431v1, \url{https://arxiv.org/html/2609.09431v1} (primary proof sections inspected in the prior selection).
+\bibitem{black} Rule30PrizeKit, \texttt{Rule30BlackRuns.lean}, pinned revision \url{5fb591588cfa869bfdc47946799b5ddd70a903d1}, lines 116--141, \url{https://github.com/WolframInstitute/Rule30PrizeKit/blob/5fb591588cfa869bfdc47946799b5ddd70a903d1/lean/Ruliology/CellularAutomata/Rule30BlackRuns.lean#L116-L141} (prior attribution audit).
+\bibitem{absorb} Wolfram Rule 30 ledger R30-20261128-63a926, submitted proof, \url{https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261128-63a926&kind=lean} (read in the prior selection).
+\bibitem{collection} Rule 30 project, three companion papers: \emph{Inverse spatial periods, nonlocal returns, and white-wall capture in Rule 30}; \emph{Infinite-state coding operators for Rule 30}; \emph{Certified reset grammars and periodic-center exclusions for Rule 30}. \url{https://github.com/cosmosgeek0/Rule-30}; comparison to preserved editions, previously checked commit \url{66c851d1e2b73fa79da1fcae7c54c75b50e19e26}.
+\bibitem{master} \emph{Rule 30 Proof Progress}, private consolidated record, historical v46 (18 November 2026), sections 1--119; historical verifier v38 and the later replay supplement. Source identities in text.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,272 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,microtype,xurl,xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\xor}{\mathbin{\oplus}}
+\newcommand{\bit}{\operatorname{bit}}
+\setlength{\emergencystretch}{3em}
+\title{Masked languages and mixed-wall restrictions in Rule 30}
+\author{\texttt{admin@cosmosgeek.org}\\\texttt{b321014@iiit-bh.ac.in}}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A six-layer inverse automaton and an explicit integer potential give a uniform bound $2^{18}327^{n/26}$ on the number of masked neighbor words of length $n$ under any prescribed Rule 30 boundary word, with arbitrary incoming right ray. This transfers to a conditional stationary spatial-complexity bound for the singleton orbit. For the particular mixed periodic wall $11010$ we classify the two-sided realizations with a five-periodic mask, prove an explicit finite-ray escape horizon, and prove eventual bounded gaps between lag-five mask discrepancies. We also give two additional short-black reset grammars, an exact alternating eight-gap exclusion, and a finite-depth obstruction to propagation of a pinned temporal period into the right half-line. Finite enumerations are supplied with their exact inputs and soundness arguments; fresh exterior bits are used only for upper bounds and exclusions. These statements do not settle eventual periodicity of the singleton center.
+\end{abstract}
+
+\section{Model and scope}
+The full-line cellular automaton is
+\begin{equation}x_{t+1}(j)=x_t(j-1)\xor(x_t(j)\lor x_t(j+1)).\label{rule}\end{equation}
+The exact prize orbit starts at $x_0(j)=[j=0]$; write $c_t=x_t(0)$. The prize asks whether $c$ is eventually periodic \cite{prize}. The leftmost and rightmost black sites of any nonzero finite row advance outward at speed one. In particular $x_t(-t)=1$. For a positive ray, site one is the low bit of a binary word $N$; under the imposed wall bit $g$ its update is
+\begin{equation}R_g(N)=2N\xor(N\lor (N\gg1))\xor g.\label{right}\end{equation}
+The observable is the pre-tick mask $q_t=(1-g_t)\bit_0(N_t)$. Infinite binary rays are allowed unless finite support is specified. Driver words and mask words displayed as strings are chronological. Numerical ray words have increasing spatial index as increasing bit index.
+
+For two consecutive physical columns the sideways relation is
+\begin{equation}x_t(j-1)=x_{t+1}(j)\xor(x_t(j)\lor x_t(j+1)).\label{side}\end{equation}
+If the singleton's center and mask both have a common eventual period $p$, then $x_t(-1)=c_{t+1}\xor c_t\xor q_t$ does too. Equation \eqref{side} propagates the common period to every left column from the same onset $T$. At any site $-(T+mp)<-T$, this would give equality of a white site at $T$ and a black left edge at $T+mp$. This is the familiar adjacent-column obstruction (see Jen \cite{jen}); our applications must supply mask periodicity separately.
+
+The earlier three papers \cite{collection} develop inverse periods, white-wall capture, observer operators, and specified reset grammars. Here we reconstruct other results from sections 58--59, 62--64, 66, 78 and 82 of the saved master \cite{master}. The main counting statement of section 82 supersedes the earlier weaker mask-language rate of section 50; the unconditional spatial lower bound recorded at that checkpoint has in turn been improved by section 95 and is already published in the first paper. No claim is made that the older estimates are the final ones. All finite computations below can be replayed by the included standard-library \texttt{mask\_replay.py}; graph paths are not assumed realizable by full rays unless a separate construction proves this.
+
+\section{A uniform masked-language bound}
+For a binary word $w$ of length $n$, let $F(w)$ count the different length-$n$ masks possible when $w$ drives an arbitrary initial positive ray. Write $I(n)$ for the number of distinct patches $(x_t(-1),\ldots,x_t(-n))$ as $t\ge0$ varies in the singleton orbit, and $P_c(m)$ for the number of distinct length-$m$ factors of its center trace.
+\begin{theorem}\label{entropy}
+Set $\alpha=327^{1/26}=1.2494341587\ldots<5/4$. For every finite driver,
+\begin{equation}F(w)\le 2^{18}\alpha^{|w|},\qquad I(n)\le 2^{18}P_c(n+1)\alpha^n.\label{count}\end{equation}
+In particular, if $I(n)/\alpha^n$ is unbounded then the singleton center is not ultimately periodic. For unrestricted pairs of adjacent temporal columns, after identifying both states with black first bit, the number of length-$h$ pair words is at most $C(2277/1000)^h$ for an absolute constant $C$.
+\end{theorem}
+\begin{proof}
+Use the symbols $A=00$, $B=01$, and $C=1*$ for the pair $(x_t(j),x_t(j+1))$. Denote that pair symbol by $Q_j(t)$. If $e=[Q_j(t+1)=C]$, the old pair one site to the left is $D_e(Q_j(t))$, with maps listed in the order $A,B,C$:
+\[
+D_0=(A,C,C),\qquad D_1=(C,A,B).
+\]
+These follow from \eqref{side}; the second bit of the new pair is the first bit of the old. The mask is one exactly at symbol $B$ and the driver is one exactly at $C$. For fixed driver the mask therefore determines the entire pair-symbol word.
+
+Construct a six-layer finite graph reading output symbols \emph{backwards} in time. Its raw cut is the six flags at time $t+1$ indicating $C$ in the six columns to the right. To process one symbol at time $t$, run the inverse of $D_e$ through these six layers. In one layer the allowed predecessor symbols are
+\begin{center}
+\begin{tabular}{c|ccc}
+old flag $e$ & output $A$ & output $B$ & output $C$\\\hline
+0 & $\{A\}$ & $\varnothing$ & $\{B,C\}$\\
+1 & $\{B\}$ & $\{C\}$ & $\{A\}$
+\end{tabular}
+\end{center}
+Each chosen symbol feeds the next layer and supplies the new flag. The start state is all 64 cuts; the next state is the union of all allowed new cuts. Reject an empty union. Determinizing by these subsets counts each accepted symbol word once, regardless of the number of possible cut histories. Every physically realized word is accepted: its six physical pair columns give an actual cut trajectory. Requiring no further-right continuation beyond these layers only enlarges the language.
+
+The exact graph has 3899 reachable nonempty subset states. Let $f(w)$ count accepted symbol words for a reversed driver of length 26. Number the first and last eight-bit blocks $u,v$ by reading most significant bit first in the reversed order. The archived certificate is an integer potential $\pi$ on all 256 such blocks, with $10\le\pi\le17$, satisfying
+\begin{equation}f(w)\pi(u)\le327\pi(v)\quad\text{for all }2^{26}\text{ drivers}.\label{pot}\end{equation}
+For reproducibility, the digits of $\pi-10$ in index order are the following four lines of 64 digits, concatenated:
+\begin{quote}\ttfamily\small
+0040320032500000315063401020200021505330335142202040213031000000\\
+2160421044723120427153503240300011505220115042003150103020000000\\
+0060520032612000327163502140300032506430334143102160324031102000\\
+1050520032503010104042202130100021604220002031001030001000000000
+\end{quote}
+Here is the exact finite check, also specifying an efficient replay instead of an unexplained maximum from a search. Index the determinized states by their first discovery from the start; for a state with transitions $(a,b,c)$ use a dead index with count zero when absent. For each state construct counts of its accepted continuations for all 13-bit reversed drivers. Initially every state has count one for the empty word. In each recursion concatenate the counts for zero (sum of arrays of $a,b$) and one (array of $c$). Use 28-bit integer lanes with a left shift by $28\cdot 2^s$ for the second array after $s$ steps. Each count is less than or equal to $2^{26}$ even after the complete 26-bit calculation; no carry between lanes is possible. For every first half of length 13 use an ordinary weighted dictionary of state counts starting at the initial state, summing the two transitions for each white tick. Its linear combination of the packed suffix arrays computes every final count. The first eight-bit index is fixed in that dictionary. The last eight-bit index runs from 0 through 255 in each 256-lane block. Subtract the counts from the lane vector $2^{27}+\lfloor327\pi(v)/\pi(u)\rfloor$. Since the guard exceeds every count and the threshold is less than 558, no lane borrows or overflows. The guard survives in every lane if and only if every corresponding inequality holds. The replay tests this for all 8192 first halves (and hence all $2^{26}$ words). This is an exhaustive fixed-length certificate, not an empirical long-word estimate.
+
+For $n\ge26$, partition the reversed driver at each offset $r=0,\ldots,25$ into complete 26-blocks and two end fragments. Physical mask counts are submultiplicative: allow every possible ray at each fragment boundary. Recording the masks in reverse order does not change their number (the physical driver is still read chronologically by the automaton), and the bound on a reversed complete block is \eqref{pot}. On multiplying the 26 bounds, the total number of uncovered symbols is
+\[
+\sum_{r=0}^{25}\bigl(r+(n-r)\bmod26\bigr)=650.
+\]
+Every sliding complete block occurs once. Its numerator $\pi(v)$ is at an eight-bit start 18 positions later than its denominator $\pi(u)$. The interior factors cancel, leaving at most 18 quotients between $10$ and $17$. Thus
+\[
+F(w)^{26}\le 2^{650}327^{n-25}(17/10)^{18}.
+\]
+The exact integer inequality $327^{25}10^{18}\ge 2^{182}17^{18}$ yields the first bound of \eqref{count}. For $n\le25$ the trivial $2^n$ is no larger than the stated bound (the largest ratio to $\alpha^n$ occurs at $25$). The concatenation step uses physical masks, not a claim that a path in the determinized graph has an infinite lift.
+
+At any age, the next $n+1$ center bits and $n$ mask bits give the next $n$ observations at site $-1$ by \eqref{side}. These observations determine the first $n$ negative input bits at that age: if two such inputs first differ at depth $d\le n$, the unique fastest rightward path makes their observations first differ at relative time $d-1$, with coefficient one. The common center word is imposed on this comparison. Summing over possible center factors proves the second bound of \eqref{count}. For an eventually periodic center from $T$ of period $p$, $P_c(m)\le T+p$ for every $m$. This proves the conditional implication.
+
+Finally, if $E$ is the three-symbol adjacency operator of the deterministic graph (counting each symbol edge separately), form the positive vector $H=E^{70}\mathbf 1$. The exact certificate checks $1000 EH\le2277 H$ coordinatewise. Positivity gives $\mathbf 1\le H$, and iteration bounds the number of unrestricted accepted words from the start by $H_{\rm start}(2277/1000)^h$. This also bounds the corresponding physical pair language.
+\end{proof}
+The stationary patch threshold is strictly less than $5/4$, rather than the older $34^{1/14}$ rate. The public inverse-period paper gives an additive lower bound of order $n+4\log_2\ln n-O(1)$, not an exponential lower bound contradicting \eqref{count}. Nor is unrestricted word entropy the entropy of the actual singleton mask. The graph deliberately disregards the left-side single-seed ancestry.
+
+\section{A particular mixed wall and its five-periodic masks}
+Write $W=(11010)^\infty$, and $V=(00100)^\infty$. The phase at the first digit is zero. There are two useful exact spatial cycles:
+\begin{center}
+\begin{tabular}{c|rrrrr|c}
+spatial length &0&1&2&3&4&mask over one period\\\hline
+5 &7&25&14&19&28&00100\\
+15&23160&21445&7725&29033&2895&00000
+\end{tabular}
+\end{center}
+For the five-ring, bit $j$ represents physical site $j$ modulo five. For the fifteen-ring, bit $d$ represents physical site $-d-1$ modulo fifteen. Applying \eqref{rule} cyclically verifies the row transitions, the center $W$, and the listed masks. These are actual full-line periodic configurations, not the finite singleton.
+\begin{theorem}\label{class}
+A two-sided-in-time Rule 30 spacetime with center $W$ and mask of period dividing five is one of these two cycles, with the stated temporal phase. Moreover a forward realization of the pair $(W,V)$ already coincides with the five-ring throughout its entire spatial row, even at the first age.
+\end{theorem}
+\begin{proof}
+Use a graph of the first six positive bits. For each of the $2^{11}=2048$ eleven-bit words, apply the five wall ticks; record the initial six bits, terminal six bits, and complete pre-tick mask label. The five additional bits suffice exactly for the causal cone. Any true trajectory is a path in the graph, including infinite incoming rays. The graph has exactly two cyclic strongly connected components: $\{51\}$ with loop label $00100$, and a closed 33-state component. In the latter four successive edges cannot all carry $00100$. There is no cycle anywhere with every edge labelled $00001$. The label $00101$ is impossible: at the white phase 2 a black site one remains black at phase 3, whose black boundary then makes site one white at phase 4. Since only phases 2 and 4 can be nonzero, the only remaining periodic labels are $00100$ and $00000$.
+
+To certify the entire spatial row, filter the graph by the rotated driver and mask at each reference position and phase. Delete states with no remaining successor to stability for a forward realization; for a complete temporal orbit also delete states with no remaining predecessor. In all 25 position/phase tests for the five-ring the future survivors have exactly its first two right bits. For position zero the sets at the five phases are explicitly
+\[
+\{51\},\ \{28,44\},\ \{11,39\},\ \{25,57\},\ \{14,22\}.
+\]
+For the fifteen-ring, all 75 position/phase tests with past and future deletion give the reference two low bits. These finite checks are performed by the same 11-bit enumeration with the reference's own driver and mask for each boundary. A path with the specified infinite future (or infinite past and future) necessarily survives the applicable deletions. In particular the first two positive columns agree with the reference at every age. They determine the next wall and mask one site to the right, so the same test at that position gives the next columns. Induction determines the entire right ray. Equation \eqref{side} then determines the entire left ray from the agreeing temporal columns. The future-only five-ring result includes its initial row because the tests with future deletion apply from the first age onward. For the fifteen-ring the proof uses past deletion, and no analogous claim of immediate forward-only uniqueness is made.
+\end{proof}
+For a forward trajectory with finite positive support at the start, the six-site graph must eventually enter the closed component of size 33: staying in state 51 forever would force the whole right ray to be the nonzero periodic five-ring by Theorem~\ref{class}. Finite support at finite times excludes this. Therefore four consecutive aligned copies of the nonzero reference label are impossible sufficiently late. This still permits an aperiodic mask.
+
+\section{Finite-ray escape from the zero mask}
+\begin{theorem}\label{escape}
+Impose any phase of $W$ on an initial positive ray supported on $1,\ldots,R$, with $R\ge0$. There is a nonzero mask sample by the inclusive age
+\begin{equation}2R+6+3N,\qquad N=\left\lfloor\frac{2R+285}{7}\right\rfloor+1.\label{horizon}\end{equation}
+\end{theorem}
+\begin{proof}
+Let $B(j)=\bit_{(-1-j)\bmod15}(23160)$. The fifteen-ring above is exactly $B_t(j)=B(j+3t)$; this identity and its update are checked on the 15 residues. Glue the positive input to the reference on $j\le0$ at phase $\tau$. While the forced mask stays zero, the glued full-line row agrees with the reference at all $j\le0$: at a white boundary the right input is fixed by the mask, and at a black boundary the right input does not matter. This holds through the first instant of mask failure, if any.
+
+Let $j\ge1$ be the first discrepancy from $B(j+3(\tau+t))$ and let $r=(j+3(\tau+t))\bmod15$. Such $j$ always exists while comparing, because the positive ray remains finite and the reference is nonzero periodic with longest white run three. Hence $j\le R+t+4$. No next discrepancy can be farther left than $j-1$.
+
+There is a protected incoming phase $r=13$. With the twelve old reference bits at phases 1 through 12, the flipped bit at phase 13, and each of the eight choices for the following three bits, six direct updates of that 16-bit interval give the four central output bits $1101$, whereas the reference is $1100$. The interval begins at old site $j-12$, so these outputs are sites $j-6,\ldots,j-3$. All earlier sites agree by finite speed. Thus the front retreats three sites in six ticks, retaining phase 13. Because $j\equiv1\pmod3$, iterating this protected motion reaches site one after $2(j-1)$ ticks. At that instant $1+3(\tau+t+2(j-1))\equiv13\pmod {15}$, so the center phase is four, white, and the mask has failed, unless it did earlier.
+
+For the waiting time to phase 13, record the state $(r,x)$ with $r\ne13$ and $x$ the ten actual bits beginning at the first discrepancy, low bit first. If next sites $j+1,\ldots,j+17$ all agree, solving \eqref{side} backward from the four possible old right cut pairs gives the reference old bit at $j$. This is verified for each retained phase and contradicts the discrepancy. Thus the displacement $d$ of the next first discrepancy lies in $[-1,17]$. The following finite inverse enumeration supplies an upper graph for all avoiding transitions:
+\begin{enumerate}
+\item For each retained phase $r$, each $d=-1,\ldots,17$, let $r'=(r+3+d)\bmod15$ and discard $r'=13$.
+\item Prescribe reference output on $j-1,\ldots,j+d-1$ and a ten-bit output word $y$ with first bit differing at $j+d$.
+\item For each of four possible old right cut pairs, invert the output interval from its right end using \eqref{side}. Keep the edge $(r,x)\to(r',y)$ of weight $2d-9$ when old bits $j-2,j-1$ agree and old bit $j$ differs; read $x$ from those reconstructed old sites.
+\end{enumerate}
+The graph has 7168 vertices and 16016 edges. From zero at every vertex, replace each potential simultaneously by the minimum of its current value and the incoming values plus edge weights. After 33 strict rounds this stabilizes with range $[-279,0]$. The checker verifies the fixed edge inequalities
+\[P(r',y)\le P(r,x)+2d-9.\]
+These imply for every avoiding path of length $s$ that $2(j_s-j_0)\ge9s-279$. Using $j_s\le R+s+4$ and $j_0\ge1$ gives $7s\le2R+285$. Thus before or at time $N$, either the mask fails or the front visits phase 13. If the first visit is at $u\le N$, its subsequent failure time is at most $u+2(j_u-1)\le 2R+6+3u$. This yields \eqref{horizon}.
+\end{proof}
+For example $R=0$ gives $N=41$ and an upper bound 129; this is a bound, not an exact first-failure time. The bound depends on the input support. The archived delayed examples explain why an absolute first-failure bound is unavailable: at phase zero choose first discrepancy at $j=13+15a$ by matching the wave below $j$ and flipping its bit there, with a finite tail. Phase 13 gives $3+5a$ six-tick transfers to site 4 at time $18+30a$. No earlier transfer from a site at least seven can reach site one before its six-tick endpoint (and the endpoint remains at least four). The final transfer from site four has white samples at delays $1,4,6$ with values $0,0,1$, as checked in the next proof. Hence the first failure is exactly $24+30a$. The finite input may vary with $a$; this is not a single orbit with arbitrarily late first failure.
+
+\section{An eventual uniform gap bound}
+\begin{theorem}\label{capture}
+Under the same finite-right hypothesis, eventually every interval of 86 consecutive times contains a nonzero mask sample. More precisely, if a zero run of length at least 86 occurs then, after its termination, every subsequent interval of 54 consecutive times contains a nonzero sample. In particular the masked word has no five-periodic two-sided vertical limit. Its lag-five discrepancies have bounded gaps sufficiently late (the bound may depend on the starting ray).
+\end{theorem}
+\begin{proof}
+Start at any age, and denote the first nonzero mask time relative to this start by $e$. It is finite by Theorem~\ref{escape}. At $e$ the first discrepancy is at site $j_e=1$. If phase 13 was avoided all the way through $e$, the potential gives $9e\le279+2(j_e-j_0)\le279$. Otherwise if $u\ge1$ is the first visit, apply the inequality through $u-1$ and use $j_{u-1}\le j_u+1$ to get $9(u-1)\le279+2j_u$. If $j_u\le25$, this gives $u\le37$ and $e\le u+2(j_u-1)\le85$; the case $u=0$ also satisfies this upper bound. Hence a zero run of length 86 forces an incoming phase-13 front at $j\ge28$, since $j\equiv1\pmod3$.
+
+At phase 13, read the first 18 actual bits outward from the front. They are an odd word. Prepend the nine reference bits at phases 4 through 12, append each possible three-bit exterior, evolve six ticks, and read 18 bits starting at offset six. This is the exact local cone of the new front at $j-3$. The image sizes, starting from all odd 18-bit words, are
+\[
+131072,3802,788,247,93,45,28,20,17,16.
+\]
+The last image is equal to its source. Its members in the given convention are
+\begin{center}\small\begin{tabular}{rrrr}
+903&10823&20199&22343\\
+60199&75015&76199&114311\\
+141895&147271&151271&171591\\
+191271&206087&245383&256807
+\end{tabular}\end{center}
+At least nine protected transfers occur from $j\ge28$ before reaching site one. During a transfer starting at $j\ge7$, no failure at site one precedes its endpoint, by finite speed and the endpoint location. The last transfer starts at site four and temporal phase three. For either choice of each of the three bits beyond the flipped site four, literal evaluation of the seven-site input cone gives site-one values $0,0,1$ at the white delays $1,4,6$. Thus coupling to the forced ray remains valid through the first failure; it lands in the listed 16-word set at phase four.
+
+From those 16 words compute the complete width-18 forward closure under the five-tick driver $01101$, allowing all 32 outer words on each edge. Label an edge zero if all five mask bits are zero. The closure has 12770 vertices. Starting with all vertices, retain a vertex if some zero-labelled successor belongs to the preceding set. The successive sizes are
+\[
+8064,4028,1980,793,189,38,13,5,1,0.
+\]
+The final empty set excludes ten complete zero-labelled blocks, independent of any lifting issue. Any 54 consecutive ticks contain ten complete aligned five-blocks. Thus after capture there is a nonzero sample in every such interval. If no zero run of length 86 ever occurs the stated weaker bound is already true. If such a run occurs, start at its beginning and apply the argument above.
+
+For the vertical-limit claim, suppose there are arbitrarily long quiet intervals of lag-five comparisons arbitrarily late. Passing to a subsequence fixing the phase and converging on every finite temporal window gives a complete two-sided realization of $W$ with a five-periodic mask (use compactness of the right-half spacetime windows; the left columns can then be reconstructed successively by the sideways equation). By Theorem~\ref{class} its mask must be the zero template or $V$. The former is excluded by the eventual 86 bound, the latter by the eventual four-block exclusion in the closed 33-state component. The same argument after rotation of phase excludes every such limit. Therefore lag-five quiet intervals have bounded length eventually.
+\end{proof}
+This is a restriction on the possible mask of a hypothetical singleton center $W$, not an exclusion of $W$. No argument requires the mask to have a five-periodic limit merely because the wall is five-periodic. In the archived construction of an infinite right ray (section 59), the finite-support horizon need not hold; the proof here does not discard that hypothesis.
+
+\section{An additional reset grammar and a pinning obstruction}
+\begin{theorem}[Short black runs]\label{grammar}
+Let
+\[
+A=11000000,\qquad B=10110000011000000.
+\]
+No ultimately periodic concatenation of these blocks is an eventual center of the exact singleton. For any incoming positive ray, after at most seven completed blocks the masks on subsequent blocks are exactly
+\[
+A\mapsto00111111,\qquad B\mapsto00000111100111111.
+\]
+\end{theorem}
+\begin{proof}
+At each tick keep width-13 residues and allow either value of the next exterior bit. More precisely, the image of $S$ under $g$ is the union of $R_g(v+2^{13}e)\bmod2^{13}$ for $v\in S$, $e=0,1$. Compose these operations for each block. From the whole set, iterate the union of the $A$-image and $B$-image. The exact image sizes are
+\[
+8192,1401,952,835,782,728,686,674,
+\]
+and the last set is invariant. All mask symbols at each tick in either block, computed on that entire incoming invariant set, are singletons, with the words in the theorem. Every true path follows these overapproximations, so no realizability of the converse is needed. The capture costs at most $7\cdot17=119$ ticks from a block boundary.
+
+An isolated black run marks the start of each $B$, and all remaining intervals are uniquely tiled by $A$. Thus an ultimately periodic driver has an ultimately periodic block pattern as read by these markers; if there are no more $B$'s, the tail consists solely of $A$'s. The certified mask has an eventual period in physical ticks. Together with the periodic center this contradicts the left-edge argument of section 1.
+\end{proof}
+This grammar, from section 78, has maximum black-run length two; it is not the long-white theorem (white gaps can be short), nor any of the three previously published section 57 grammars. The qualitative seventeen-white and nine-black pinning results are credited to the earlier pinned Rule30PrizeKit statements \cite{white,black}. Our proof uses the separate 13-bit mixed-block certificate, not those earlier pinning statements.
+
+\begin{theorem}[White-write grammar with long alternating stretches]\label{whitewrite}
+With\[V'=1011011100001101000,\]
+define\[
+B_k=0^{18}\,1\,0^{184}\,V'\,(01)^{2k},\qquad k\ge1.
+\]
+No ultimately periodic concatenation of these blocks is an eventual singleton center. All black runs have length at most three; the allowed alternating stretches have no fixed maximum length.
+\end{theorem}
+\begin{proof}
+The following finite inverse calculation will also be useful for the next result. A cylinder $(y,w)$ fixes the low $w$ bits of a ray. To invert a tick with wall $g$, choose the four possible input pairs at sites $w,w+1$, and solve the output equations from site $w$ down to site one for the successive old left input bits. Keep the width-$w+1$ input exactly when its reconstructed wall is $g$. These are all possibilities by \eqref{side}, with the rest of the ray unrestricted. For cylinder unions take the union of these preimages, deleting contained cylinders and replacing sibling cylinders by their common prefix. These operations preserve the represented set exactly, including the full cylinder of width zero.
+
+Inverting the 14-white-site cylinder through one black tick and 17 white ticks gives the empty union (the replay computes it). Therefore after 18 white ticks and one black tick every incoming ray has a black within its first 14 sites, since the first white tick merely changes the arbitrary starting ray. Let $d\le13$ be the number of initial white sites there. Under the next white wall the first black approaches by exactly one site per tick, and after $d$ ticks site one is black and stays black. The nine-black pinning lemma \cite{black} states that the first two sites are then pinned to $01$ after nine black ticks. Its complete 11-bit causal enumeration is replayed here. Repeatedly applying it at the newly pinned black site shows that an odd ray under $s$ white ticks agrees with the outward checkerboard $1010\ldots$ for at least $1+2\lfloor s/9\rfloor$ sites. After the remaining at least 171 whites of $0^{184}$ we therefore have at least 38 known sites.
+
+Apply the 19 ticks of $V'$ to those 38 bits, losing one known exterior bit at each tick. The exact resulting 19-bit integer is 192425 and the mask during the write is $0000000000000000111$. From that integer the least width-19 closure under four ticks $0101$, with all 16 exterior completions at each edge, consists of 29 residues. Each edge gives mask $1000$ (the same trap as in the prior long-black grammar, but reached by a different white-wall write). Thus the following $4k$ ticks give $(1000)^k$ and end at a white-phase event, with site one black.
+
+In subsequent blocks the initial 18 whites all have mask one. They pin at least five odd-checkerboard bits; the next black tick gives the first three bits $001$ in outward order. Hence the 184 whites give two zeros and 182 ones. Every later block has exact mask
+\[
+1^{18}\,0\,00\,1^{182}\,0000000000000000111\,(1000)^k.
+\]
+The unique long interior white run of length 184, preceded by its isolated black tick, determines the block markers, even when a shorter white run joins a neighboring block. Eventual periodicity of the driver therefore gives eventual periodicity of this mask. The left-edge contradiction of section 1 finishes the proof.
+\end{proof}
+This is not the previously published black-reset grammar: the bound on black-run lengths is three instead of admitting the reset run of 171 ones. The initial contact bound and four-return trap are reused, not asserted to be new. The additional word $V'$ and its exact write data specify the new family.
+
+\begin{theorem}[Eight-gap obstruction under alternation]\label{eight}
+At a white phase of the indefinitely imposed wall $01$, call a black site-one sample an event. No trajectory has eight consecutive event gaps of eight physical ticks. Seven such gaps are possible for a freely chosen initial finite ray, but impossible when their first event has even one preceding black-wall tick.
+\end{theorem}
+\begin{proof}
+Take the last event at relative time 56 as cylinder $(1,1)$. Use the exact inverse-cylinder recurrence in the preceding proof for 57 steps, with the wall at reverse step $j$ equal to $j\bmod2$. At even reverse steps restrict to site-one bit one if $8\mid j$, zero otherwise. No restriction is imposed at odd steps. This specifies exactly the required seven consecutive eight-gaps, because the intermediate white samples must all be zero. The archived prefix-free cylinder computation at multiples of eight gives
+\begin{center}\begin{tabular}{c|rrrrrrr}
+reverse depth &8&16&24&32&40&48&56\\\hline
+cylinders &3&33&191&1032&2655&3792&1689\\
+max. width &5&13&21&29&31&37&39
+\end{tabular}\end{center}
+At depth 57 the union is empty. Hence the free initial event with seven gaps cannot have a preceding black-wall update. Eight consecutive eight-gaps would have such an update immediately before the second event, contradicting the test on the last seven gaps. The explicit finite input $3837139$ under $01$ has events precisely at $0,8,\ldots,56$ through time 56, verified by literal iteration of \eqref{right}. This proves attainment with a free initial event and does not infer the subsequent schedule from this finite window.
+\end{proof}
+
+\begin{theorem}[Pinning does not propagate the same period]\label{pin}
+Under the wall $W_1=(111101100000010)^\infty$, every positive ray eventually has exactly the site-one trace $U=(000001011111110)^\infty$ in the same phase. Nevertheless no such ray has all sites 2 through 19 eventually of period dividing 15.
+\end{theorem}
+\begin{proof}
+The earlier reset paper treats $W_1$ as one of its blocks, with a specified mask. For the full trace, start from all 512 nine-bit residues; after six repetitions of $W_1$ the image has 38 elements. Its next image is equal, and the pre-tick \emph{unmasked} site-one bit at each phase on the full set is the corresponding bit of $U$. Use the same one-exterior-bit transition as above, now with width nine. This verifies the entire eventual trace, with sufficient onset 90.
+
+Encode fifteen-periodic temporal columns low bit first, and let $\rho(b)$ denote cyclic time advance of $b$. For two adjacent columns $a,b$, a possible next column $c$ must satisfy
+\[
+ s=\rho(b)\xor a=b\lor c.
+\]
+If $s\mathbin{\mathrm{AND}}b\ne b$ there is no solution; otherwise all solutions are $c=(s\mathbin{\mathrm{AND}}\neg b)\lor v$ for subsets $v$ of the set of one bits of $b$ (all operations in fifteen bits). Beginning with the single pair $(W_1,U)$, enumerate the possible pairs $(b,c)$ and deduplicate at each depth. The exact counts of pairs ending at successive sites are
+\begin{center}\small
+\begin{tabular}{r|rrrrrr}
+site &1&2&3&4&5&6\\\hline
+count &1&256&10944&23480&28349&23351\\[2pt]
+site &7&8&9&10&11&12\\\hline
+count &24727&26265&28297&23983&17995&8172\\[2pt]
+site &13&14&15&16&17&18\\\hline
+count &5220&5640&1595&3872&2176&1440\\[2pt]
+site &19&&&&&\\\hline
+count &0&&&&&
+\end{tabular}
+\end{center}
+The recurrence exhausts all possible adjacent pairs, since it solves the physical Boolean equation at every one of the 15 phases. A common onset of the finitely many eventually periodic columns would give one of the absent extensions at site 19. Hence these hypotheses are impossible. The leftward deterministic scan from the same pair has preperiod 11 and cycle length 2145, a separate exact check; it does not repair the missing rightward extension.
+\end{proof}
+Theorem~\ref{pin} permits some deeper columns to have different periods, or to be aperiodic. It neither identifies which particular column fails nor proves a singleton center theorem beyond the earlier reset exclusions. It rules out a specific unwarranted inference from full first-site pinning.
+
+\section{Verification, source boundaries and attribution}
+The master v46 (sections 1--119) has 588597 bytes and SHA-256\par
+\noindent\url{29df99e1d0e2a68c549f0250a677219aa4339b3066192e877752895128f4c905}.\par
+The historical verifier v38 has 143014 bytes and SHA-256\par
+\noindent\url{e9286f0bd4cdc4e67e863d889a909d95c68a25630d151e48d08f5d0a337b5403}.\par
+The accompanying \texttt{mask\_replay.py} extracts the archived fixed checks and the explicit 256-digit potential; \texttt{mask\_replay.txt} records actual replay output. These computations check the finite certificates with Python integer arithmetic and standard library only. They do not import the historical verifier. Run without optimization so assertions are enabled. The proofs above supply the universal and infinite-time implications. In particular neither the projected language nor a cyclic component count is used as a lower bound on true masks.
+
+The two-ring classification and the zero-mask horizon are earlier checkpoints that are retained only with their finite-right and temporal-limit qualifications. The eventual 86 bound is the later section 62 refinement. The no-five-limit conclusion is not a proof of period-five center exclusion. The older section 63 same-period obstruction is independent of the long-white reset mechanism, even though its driver is already in the public reset paper. We retain it for that distinction. The separate white-write grammar and eight-gap obstruction are included with their exact inverse and forward certificates; the already published four-return trap is used as a tool, not claimed as a new theorem. The mixed-word and masked-complexity results in this companion neither supersede the later inverse-period theorem nor prove the unresolved positive capture-deficit condition.
+
+Comparison is to the preserved three public editions and the prior pinned repository audit, not a new successful read of the live repository (which was unavailable in this session). No authenticated post-section-119 original master was found. The prior extraction read the primary works of Nersissian and Condrey and the proof submissions on absorption ranks and gate clocks \cite{nersissian,condrey,absorb,gate}. Fixed moving-diagonal periods and forward gate-clock exponents are different quantities from the stationary masked-language count. The absorption-rank construction concerns a repeated $0001$ driver with specified initial patterns and a different observable; we make no generic novelty claim about absorption delays. The saved 7 December attribution correction to the reset paper is carried here: the qualitative seventeen-white exclusion and the nine-black lemma have earlier proofs in Rule30PrizeKit \cite{white,black}. Our comparisons are bounded to the stated sources; no priority clearance, independent human peer review or local Lean replay is claimed.
+
+\section*{AI disclosure}
+OpenAI ChatGPT assisted with the original archived research and the recovery, selection, proof reconstruction, writing and finite-certificate replay for this manuscript. The two email addresses are the only contact byline; no personal names or affiliations are inferred. No new proof search, witness search or external posting was performed. Human publication review remains separate.
+\begin{thebibliography}{9}
+\bibitem{prize} S. Wolfram, Rule 30 Prizes, \url{https://www.rule30prize.org/}.
+\bibitem{jen} E. Jen, Global properties of cellular automata, \emph{J. Stat. Phys.} 43 (1986), 219--242, \url{https://doi.org/10.1007/BF01010579}.
+\bibitem{nersissian} Nersissian, arXiv:2609.25077v1, \url{https://arxiv.org/html/2609.25077v1} (primary proof sections read in prior extraction).
+\bibitem{condrey} Condrey, arXiv:2609.09431v1, \url{https://arxiv.org/html/2609.09431v1} (primary proof sections read in prior extraction).
+\bibitem{absorb} Wolfram Rule 30 ledger R30-20261128-63a926, \url{https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261128-63a926&kind=lean} (submitted proof read in prior extraction).
+\bibitem{gate} Wolfram Rule 30 ledger R30-20261104-6f3186, \url{https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261104-6f3186&kind=lean} (submitted proof read in prior extraction).
+\bibitem{white} Rule30PrizeKit, \texttt{Rule30White17Runs.lean}, \url{https://github.com/WolframInstitute/Rule30PrizeKit/blob/e772553195f2f90130e08024e64eaeed0ac010f2/lean/Ruliology/CellularAutomata/Rule30White17Runs.lean#L207-L221} (prior attribution audit).
+\bibitem{black} Rule30PrizeKit, \texttt{Rule30BlackRuns.lean}, \url{https://github.com/WolframInstitute/Rule30PrizeKit/blob/5fb591588cfa869bfdc47946799b5ddd70a903d1/lean/Ruliology/CellularAutomata/Rule30BlackRuns.lean#L116-L141} (prior attribution audit).
+\bibitem{collection} Rule 30 project, \emph{Inverse spatial periods, nonlocal returns, and white-wall capture in Rule 30}; \emph{Infinite-state coding operators for Rule 30}; \emph{Certified reset grammars and periodic-center exclusions for Rule 30}. \url{https://github.com/cosmosgeek0/Rule-30}. Prior pinned comparison: \url{66c851d1e2b73fa79da1fcae7c54c75b50e19e26}.
+\bibitem{master} \emph{Rule 30 Proof Progress}, private consolidated research record, historical v46 (18 November 2026), sections 1--119; historical verifier v38 and later replay supplement. Source identities in text.
+\end{thebibliography}
+\end{document}

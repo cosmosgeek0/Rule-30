@@ -1,0 +1,120 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,xurl,xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\xor}{\mathbin{\oplus}}
+\newcommand{\N}{\mathbb N_0}
+\newcommand{\Z}{\mathbb Z}
+\title{Terminal normalization and period-two discrepancies in Rule 30}
+\author{\texttt{admin@cosmosgeek.org}\\\texttt{b321014@iiit-bh.ac.in}}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For finite binary rows in the frame of the expanding right boundary, the terminal rewrites in Rule 30 have a closed-form normalizer commuting with evolution. Every nonzero normalized row of valuation $d$ has exactly $d+1$ finite preimages under the normalizer. Two finite rows have the same normal form if and only if their full XOR discrepancy is eventually periodic with period dividing two, in the common moving frame. The proof uses a forced triangular map on binary rays, for which distinct inputs cannot have period-two discrepancy. These results classify a specified discrepancy class, not all bounded discrepancies or all equal-center-trace pairs. A worked example distinguishes equal future center traces from equal past center observations.
+\end{abstract}
+
+\section{Conventions}
+The full-line rule is
+\begin{equation}x_{t+1}(j)=x_t(j-1)\xor(x_t(j)\lor x_t(j+1)).\label{physical}\end{equation}
+Take a common initial right padding coordinate $R$, at least the largest occupied physical site in either row. Bit $i$ of a finite integer $n$ is physical site $R-i$ at age zero. At age $t$ the frame coordinate is $R+t$ and the update is
+\begin{equation}\Phi(n)=n\xor(2n\lor4n).\label{phi}\end{equation}
+Thus $a_i(t+1)=a_i(t)\xor(a_{i-1}(t)\lor a_{i-2}(t))$, with negative bit indices zero. The map extends to all binary rays and is a prefix isometry, since every output bit is its input bit XOR a function of strictly lower bits. It commutes with multiplication by powers of two. On a nonzero finite integer it preserves the valuation and increases the highest occupied index by exactly two. The observed physical center, if $R\ge0$, is bit $R+t$ at age $t$.
+
+The prize initial row is $x_0(j)=[j=0]$; its center $c_t=x_t(0)$ is not known to be eventually periodic or aperiodic. Fixed moving-coordinate periods are a different issue from this changing observation index, as in the diagonal analysis of Rowland \cite{rowland}. The arguments below reconstruct sections 10--15 and the later finite-past example of section 103 of the saved master \cite{master}. They concern the finite-row terminal normalizer, not the root-clearing operator of the existing infinite-state paper \cite{collection}.
+
+\section{The exact normal form}
+For $n>0$ let $s=v_2(n)$, write $a_i$ for its bits, and take the first equal consecutive pair after the lowest one:
+\[
+j=\min\{i\ge s+1:a_i=a_{i+1}\},\qquad d=j-1.
+\]
+This exists because the ray is eventually white. Define
+\begin{equation}N(n)=2^{d+1}\left\lfloor n/2^{d+1}\right\rfloor+2^d,\qquad N(0)=0.\label{N}\end{equation}
+In particular the high bits from $j$ onward are retained, and the lower part becomes a single one at $d$. The normalized positive words are exactly those whose odd part is $1$ or $7$ modulo eight. This is an unguarded spatial normal form; it is not a claim that every rewrite preserves every stationary observation.
+
+\begin{lemma}\label{rewrite}
+The following terminal algorithm always stops and gives \eqref{N}. While $n>0$, set $b=2^{v_2(n)}$, $z=n/b$. Stop for $z\equiv1,7\pmod8$. Otherwise replace $n$ by $n-b$ if $z\equiv3\pmod8$ or $z\equiv5\pmod{16}$, and by $n+b$ if $z\equiv13\pmod{16}$. Each step preserves highest occupied bit and strictly raises valuation.
+\end{lemma}
+\begin{proof}
+The input from bit $s+1$ to the first equal pair alternates. If the odd part is $1$ or $7$ modulo eight, its bits at offsets one and two are equal, so $d=s$. Otherwise if the odd part is $3$ modulo eight its first three low bits are $110$; subtracting the lowest one leaves the other two unchanged. If the odd part is $5$ or $13$ modulo sixteen, the first four low bits are respectively $1010$ or $1011$. Subtraction in the first case changes them to $0010$, and addition in the second to $0111$. In the $1010$ case the first equal pair of the original cannot start before offset three, and the rewrite leaves that pair and every bit above it unchanged. In the $1011$ case the first equal pair is at offset two and the rewrite puts its lowest one at offset one, just below that pair. In the $110$ case, if the first equal pair is later, the alternation above the new lowest one is unchanged. Thus in every case $j$ and bits $i\ge j$ are preserved; the lowest one rises without passing $d$. The highest occupied bit is retained. At termination the lowest one is $d$, so the output is \eqref{N}.
+\end{proof}
+
+\begin{theorem}[Semiconjugacy and fibers]\label{fibers}
+For every finite integer $n$, $N(\Phi(n))=\Phi(N(n))$. Each positive normalized word $z$ with $v_2(z)=d$ has exactly $d+1$ finite preimages under $N$, one with each valuation $s=0,\ldots,d$. For distinct $n,m$ in one such fiber with valuations $s<r$, set $\delta_t=\Phi^t(n)\xor\Phi^t(m)$. Then for every $t\ge0$,
+\begin{equation}\delta_t<2^{r+1},\qquad \delta_{t+1}\xor\delta_t=2^{r+1}-2^{s+1}.\label{delta}\end{equation}
+\end{theorem}
+\begin{proof}
+Under \eqref{phi}, bits below $s$ stay zero and bit $s$ stays one. Every bit from $s+1$ through $j+1$ toggles: its two lower inputs contain at least one black because of the lowest one and then alternation up to the first equal pair. Thus $j$ stays the first equal-pair index. In the canonical word with lowest one $d=j-1$, the bits at $j,j+1$ also toggle, and every bit at $i\ge j+2$ evolves from the same retained input bits as in $n$. This proves semiconjugacy directly, including the preserved valuation of the normalized row. The case zero is trivial.
+
+To obtain a preimage of normalized $z$ choose its lowest-one index $s\le d$. Bits below $s$ vanish and bit $s$ is one. All bits $i\ge d+1$ are specified by $z$. Bits $s+1,\ldots,d$ are uniquely fixed by alternating backwards from bit $d+1$, with no equal pair at indices $s+1,\ldots,d$. This constructs exactly the asserted preimages; none can have valuation greater than $d$.
+
+For the two distinct preimages, bits above $r$ agree, by the shared alternating suffix and the shared retained bits. At each tick both rows stay in the same updated fiber by semiconjugacy. At bit $s$ the discrepancy is permanently one; for each bit $s+1,\ldots,r$ the row of smaller valuation toggles while the other does not (it is below its lowest one, or is the lowest one itself). Above $r$ the discrepancy stays zero. This is exactly \eqref{delta}, so their discrepancy has least period two. Equal inputs of course have discrepancy zero.
+\end{proof}
+This is a finite-integer normalizer. On a general binary ray the first equal pair need not exist, e.g. an alternating tail; the formula is not silently extended to such inputs.
+
+\section{Converse: no other finite period-two discrepancy}
+Define the forced triangular map $J(q)=\Phi(q)\xor1$. For any binary ray let
+\begin{equation}E(q)=4q+2(q\bmod2)+1.\label{E}\end{equation}
+Its low bits are $(1,b_0,b_0,b_1,b_2,\ldots)$ for input bits $b_0,b_1,\ldots$. Direct substitution into \eqref{phi} gives
+\begin{equation}\Phi(E(q))=E(J(q)).\label{conj}\end{equation}
+Indeed the root stays one, the next two equal bits both toggle, the next bit toggles by the common previous bit, and the higher bits obey the usual two-predecessor formula. The odd finite normalized words are exactly $E(q)$ for finite $q$; powers of two account for other valuations.
+
+\begin{lemma}[Forced-map obstruction]\label{J}
+Distinct binary rays under $J$ cannot have XOR discrepancy of period dividing two. This applies to arbitrary infinite binary rays as well as finite ones.
+\end{lemma}
+\begin{proof}
+All bit differences below the first differing index $i$ are zero at every time, and the difference at $i$ is permanently one, by triangularity. Write $a(t),b(t)$ for the two bit vectors and $d_k(t)=a_k(t)\xor b_k(t)$. For $i\ge1$ the recurrence gives
+\[
+d_{i+1}(t+1)\xor d_{i+1}(t)=1\xor b_{i-1}(t).
+\]
+If the discrepancy had period dividing two, the left-hand side would be constant, forcing $b_{i-1}$ constant. But no bit of a $J$ orbit can be constant: the root toggles each tick, and a constant higher bit requires its lower input OR to be identically zero, recursively contradicting the root (bit one uses just the root).
+
+For $i=0$, $d_0=1$ and $d_1$ toggles. Expanding the OR in the next equation over $\mathbb F_2$ yields
+\[
+d_2(t+1)\xor d_2(t)=1\xor b_1(t)\xor b_0(t)d_1(t).
+\]
+A period-dividing-two discrepancy forces $b_1+b_0d_1$ to be constant. Both $b_0$ and $d_1$ alternate, so their product is either zero always or alternates. Then $b_1$ is constant or alternating, contradicting $b_1(t+1)=b_1(t)\xor b_0(t)$, which gives least period four. This exhausts the cases.
+\end{proof}
+
+\begin{theorem}[Exact finite classification]\label{classification}
+For finite nonnegative integers $n,m$ the following are equivalent:
+\begin{enumerate}
+\item $N(n)=N(m)$;
+\item $t\mapsto\Phi^t(n)\xor\Phi^t(m)$ has period dividing two from time zero;
+\item the same discrepancy is eventually periodic of period dividing two.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Theorem~\ref{fibers} proves the forward implications. Conversely, first shift the comparison to the common onset of the alleged period-two tail. Replacing each input there by its normalized row changes its entire subsequent trajectory by a period-dividing-two XOR word, by Theorem~\ref{fibers}. The two normalized trajectories therefore have discrepancy of period dividing two.
+
+If just one normalized input is zero, the other grows two highest bits per tick, a contradiction. For two nonzero normalized rows of different valuations $d<e$, bit $d+3$ of the first has least temporal period four: by \eqref{conj} it is bit one of $J$. The corresponding bit of the second row is zero, its lowest one, or one of the next two bits, each of period dividing two. Their discrepancy at that bit cannot have period dividing two. For equal valuation, remove the common power of two and use \eqref{conj}; the equality of the two copies of bit zero in $E$ means that a period-two discrepancy of embedded words is a period-two discrepancy of the original $J$ words. Lemma~\ref{J} forces them to coincide. Thus the normalized inputs at the shifted age are equal. Semiconjugacy and injectivity of the finite triangular $\Phi$ map pull this equality back to age zero.
+\end{proof}
+
+\section{Examples, interpretation, and limits}
+For $n=2$ and $m=3$, the first equal-pair index is two in both rows; $N(n)=N(m)=2$. Formula \eqref{delta} gives alternating XOR values one and three. The first rows are
+\begin{center}\begin{tabular}{c|rrrr}\toprule
+age &0&1&2&3\\\midrule
+first orbit&2&14&50&222\\
+second orbit&3&13&51&221\\
+XOR&1&3&1&3\\\bottomrule\end{tabular}\end{center}
+The entries follow from \eqref{phi}. With common right padding $R=2$, the center reads bit $2+t$, always above the discrepancy. In physical coordinates the initial black sets are $\{1\}$ and $\{1,2\}$. These are distinct finite initial rows having the same \emph{entire} center future, by the exact theorem, not a trace fit. The guard on the observation coordinate is essential: unguarded normalization can change a center bit inside the altered region.
+
+A second exact example, retained from section 103, starts with packed rows $50,51$ at common right coordinate two. Their finite predecessors at right coordinate one are $14,13$ because $\Phi(14)=50$ and $\Phi(13)=51$. Their past center bits at that preceding age are respectively one and zero (bit one). Thus equal full future traces do not determine the past center bit, even when finite row inversion is unique. This does not show that equal traces can arise from different normalizer fibers.
+
+The proved classification is narrower than arbitrary bounded discrepancy. For finite rows, a uniform fixed bit cut for their XOR would imply some dyadic discrepancy period: each finite triangular quotient of $\Phi$ is a permutation of power-of-two order, and the cut contains the entire discrepancy. Theorem~\ref{classification} rules on period two, not on periods four, eight or larger. The exact finite quotient tests in the historical record do not justify the missing all-depth observability statement for $J$. Still less do they prove that equal stationary traces imply bounded discrepancy. In particular the singleton and its positive time shifts cannot be turned into a contradiction by applying this normalizer without first establishing the requisite discrepancy hypothesis. The unresolved one-column assertion is not changed by these results; the established obstruction for two separated periodic columns \cite{jen} is distinct.
+
+\section*{Provenance and attribution}
+The source is the complete master of \emph{Rule 30 Proof Progress}, historical v46, through section 119, SHA-256 \url{29df99e1d0e2a68c549f0250a677219aa4339b3066192e877752895128f4c905}. The historical v38 verifier is SHA-256 \url{e9286f0bd4cdc4e67e863d889a909d95c68a25630d151e48d08f5d0a337b5403}. The archived finite normalizer comparisons are supporting checks; the arguments in sections 2--3 are symbolic all-width proofs and require no enumeration. The previous papers address different inverse-period, root-clearing and reset results. This note was selected because the finite discrepancy equivalence was not developed as readable mathematics in those editions. The later record still leaves unrestricted bounded-discrepancy and stationary trace completeness open. Comparison uses the preserved public editions and the previous pinned-repository comparison, since the live repository could not be opened in this session. Rowland's triangular moving-diagonal background is not claimed as original, and no exhaustive priority claim is made.
+
+\section*{AI disclosure}
+OpenAI ChatGPT assisted with the original research and the recovery, selection, mathematical exposition and checks of its archived statements. This is not external human peer review or formal verification. No new proof search or external posting was performed. The only contact bylines are the two email addresses above.
+\begin{thebibliography}{9}
+\bibitem{rowland} E. S. Rowland, Local nested structure in Rule 30, \emph{Complex Systems} 16 (2006), 239--258, \url{https://doi.org/10.25088/ComplexSystems.16.3.239}.
+\bibitem{jen} E. Jen, Global properties of cellular automata, \emph{J. Stat. Phys.} 43 (1986), 219--242, \url{https://doi.org/10.1007/BF01010579}.
+\bibitem{collection} Rule 30 project, three published companion papers, \url{https://github.com/cosmosgeek0/Rule-30} (preserved December editions).
+\bibitem{master} \emph{Rule 30 Proof Progress}, private consolidated record v46, November 2026, sections 10--15 and 103; historical verifier v38. Identities above.
+\end{thebibliography}
+\end{document}

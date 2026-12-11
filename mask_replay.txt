@@ -1,0 +1,11 @@
+Combined recorded outputs: full archived-certificate replay followed by targeted additional checks.
+§82: 3899 states, all 2^26 driver inequalities, unrestricted word potential
+§58: two rings; 25/75 phase-position tests; cyclic components 1 and 33
+§59: 7168 vertices, 16016 edges; displacement potential -279..0
+§62: 16 ingress words; 12770 closure; no ten consecutive zero-label blocks
+§78: invariant 674 states; exact masks for both words
+§63: pinned full trace; site-19 extension impossible at period 15
+§58: stronger archived four-edge and global label exclusions replayed; §63: 38-state pinning confirmed
+§63: white-write grammar, all-ray contact bound and 29-state four-return trap
+§64: inverse depth-57 empty; seven eight-gaps attained by finite input 3837139
+Positive E^70 vector also checked.

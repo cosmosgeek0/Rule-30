@@ -1,0 +1,3 @@
+§§102,106: 91/78 states, 196 edges, eight pinned sites, exact widths 1..18, two site-nine return paths
+§§67,105: controls and exact finite grafts, 62/35-state guards
+§106: 171779 vertices; 104 deletion rounds; five live vertices
