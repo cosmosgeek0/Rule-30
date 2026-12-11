@@ -32,7 +32,7 @@
 \title{Certified reset grammars and\\periodic-center exclusions for Rule 30}
 \author{\texttt{admin@cosmosgeek.org}\\
         \texttt{b321014@iiit-bh.ac.in}}
-\date{2 December 2026\\[3pt]\small Working paper}
+\date{Revised 11 December 2026\\[3pt]\small Working paper}
 
 \setlength{\emergencystretch}{4em}
 \renewcommand{\labelitemi}{\ensuremath{\bullet}}
@@ -65,7 +65,8 @@ and black runs; one permits alternating stretches of arbitrarily large
 length. Exact cylinder preimages and finite projected image sets cover
 all incoming rays and all remote tails. Periodicity of the resulting
 mask gives the adjacent-column obstruction for the single-cell seed.
-For the seventeen-white family, agreement with a period-$p$ candidate
+The qualitative seventeen-white exclusion and the nine-black pinning lemma
+are already formalized in the Rule30PrizeKit. For the seventeen-white family, agreement with a period-$p$ candidate
 from onset $T$ fails by $2^{21}(T+4p)-2p$; a variable short-run grammar
 has the smaller horizon $2T+12p$. We specify every essential finite
 calculation and supply a complete standard-library verifier.
@@ -908,13 +909,17 @@ our results in turn do not reproduce its exact absorption-rank law.
 Thus generic synchronization and nonlocal delays are prior themes,
 while the explicit hypotheses and conclusions must be compared.
 
-The requested arXiv HTML and the two ledger proof sources were read.
-Reported ledger verification statuses are not a claim that those Lean
-projects were rerun for this manuscript. The comparison did not locate
-these particular quantified family theorems in the inspected sources.
-This is a bounded assessment of possible independent contribution,
-not exhaustive priority clearance. A private source record and internal
-certificate checks do not establish public publication priority.
+Two earlier Rule30PrizeKit proofs give direct points of comparison.
+In October 2026, \texttt{not\_eventually\_long\_white\_runs}
+already established the qualitative singleton exclusion for arbitrary
+periodic arrangements of black runs separated by at least seventeen
+white cells \cite{white17}. In November 2026, \texttt{nine\_black}
+proved the pinning of the two sites to the right of a nine-tick black
+column \cite{black9}. These results precede this manuscript. Here the
+explicit cylinder argument and the mismatch horizon in
+Theorem~\ref{thm:seventeen} are stated with their own hypotheses.
+The comparison concerns the published theorem statements; it does
+not establish priority for the other quantified bounds.
 
 The theorems cover particular infinite classes of periodic words, not
 all periodic words. Some have arbitrarily large periods, and one has
@@ -1015,6 +1020,12 @@ formal verification.
 
 \begin{thebibliography}{99}
 \raggedright
+\bibitem{white17}
+Wolfram Institute, Rule30PrizeKit, \emph{Every white run at least 17},
+30 October 2026. \href{https://github.com/WolframInstitute/Rule30PrizeKit/blob/e772553195f2f90130e08024e64eaeed0ac010f2/lean/Ruliology/CellularAutomata/Rule30White17Runs.lean}{Pinned Lean source and theorem}.
+\bibitem{black9}
+Wolfram Institute, Rule30PrizeKit, \emph{Rule30BlackRuns}, revision of
+5 November 2026. \href{https://github.com/WolframInstitute/Rule30PrizeKit/blob/5fb591588cfa869bfdc47946799b5ddd70a903d1/lean/Ruliology/CellularAutomata/Rule30BlackRuns.lean}{Pinned Lean source for the nine-black lemma}.
 \bibitem{jen1986}
 E. Jen,
 Global properties of cellular automata,

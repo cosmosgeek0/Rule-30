@@ -7,3 +7,5 @@
 **Certified reset grammars and periodic-center exclusions for Rule 30.** Exact causal checks and symbolic arguments exclude specified families of eventual center sequences. The singleton center-column prize problem remains open. [PDF](rule30_reset_certificates.pdf) · [LaTeX](rule30_reset_certificates.tex) · [Reset verifier](rule30_reset_verifier.py).
 
 The four verifiers use Python 3 and the standard library. The papers explain how their finite assertions enter the proofs.
+
+The [additional historical replay](rule30_replay_supplement.py) includes the original 256-entry potential for the masked-word bound, the corrected periodic schedules, two explicit return paths, and finite-strip tests omitted from the first four checkers. Run `python3 rule30_replay_supplement.py --deep-six-ten` to include the extended checks. The revised reset paper credits the earlier Rule30PrizeKit proofs of the qualitative seventeen-white exclusion and the nine-black pinning lemma; its cylinder argument and explicit mismatch horizon are given separately.
